@@ -2,7 +2,9 @@ import { isOptionSelectable, sizeOptionMeta, sizesForStyle, type PortraitStyle, 
 import { resolveMediaUrl } from "@/lib/site-media-catalog";
 import {
   BUNDLE_TIERS,
+  CONFIGURATOR_MEDIA,
   CONFIGURATOR_SLUGS,
+  configuratorForSlug,
   sizeHiddenForPets,
   visibleBundleTiers,
   type BundleTier,
@@ -143,16 +145,19 @@ export function productStartingPrice(slug: string, catalog: PriceCatalog, conten
   return best;
 }
 
-export type CardPhotoSource = "upload" | "media" | "shop" | "none";
+export type CardPhotoSource = "upload" | "media" | "product" | "shop" | "none";
 
 /**
  * Landing card photo: the one uploaded in Admin → Landing & home → Products, else the card's Media → Landing page
- * photo, else a shop photo. "" shows a paw.
+ * photo, else the product's own Gallery photo 1 (the hero its product page opens on), else a shop photo. "" shows a paw.
  */
 export function cardPhoto(slug: string, uploaded: string, media: Record<string, string>): { url: string; source: CardPhotoSource } {
   const known = portraitBySlug(slug);
   if (uploaded) return { url: uploaded, source: "upload" };
   if (known && media[known.imageSlot]) return { url: media[known.imageSlot], source: "media" };
+  const configurator = configuratorForSlug(slug);
+  const hero = configurator ? media[`${CONFIGURATOR_MEDIA[configurator].prefix}-gallery-1`] : "";
+  if (hero) return { url: hero, source: "product" };
   if (known?.fallbackImage) return { url: resolveMediaUrl(known.fallbackImage, media), source: "shop" };
   return { url: "", source: "none" };
 }

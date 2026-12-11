@@ -53,7 +53,7 @@ const S_REVIEWS = MEDIA_SECTIONS[6];
 
 /** Where each gallery photo also shows up (the order form switches the gallery to it). */
 const GALLERY_USES = [
-  "Opening photo. Also shown for the frame colours and the Pearl and Black backgrounds.",
+  "Opening photo. Also shown for the frame colours and the Pearl and Black backgrounds, and on its landing page card until a card photo is uploaded.",
   "Second photo. Also shown when Almond is chosen.",
   "Third photo. Also shown when Serenity is chosen.",
   "Shown for framed sizes and the Celadon background.",

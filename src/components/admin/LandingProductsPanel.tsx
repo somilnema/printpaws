@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import { PawPrint } from "lucide-react";
 import { deleteLandingProductAction, saveLandingProductAction } from "@/app/actions/landingActions";
 import { removeLandingProductPhoto } from "@/app/actions/landingContentActions";
-import { CONFIGURATOR_NAMES, configuratorForSlug, isNewProduct, type NewProduct } from "@/lib/everyday-content";
+import { CONFIGURATOR_MEDIA, CONFIGURATOR_NAMES, configuratorForSlug, isNewProduct, type NewProduct } from "@/lib/everyday-content";
 import type { LandingProduct } from "@/lib/landing-products";
 import { PORTRAITS, cardPhoto, portraitBySlug, type CardPhotoSource } from "@/lib/portraits";
 import { mediaSlot } from "@/lib/site-media-catalog";
@@ -69,12 +69,23 @@ function mediaPath(slug: string) {
   return label ? `Photos tab → Landing page → ${label}` : "";
 }
 
+/** "Photos tab → You & Your Pet configurator → Gallery photo 1": the product's own opening photo, if it has one. */
+function heroPath(slug: string) {
+  const configurator = configuratorForSlug(slug);
+  const slot = configurator ? mediaSlot(`${CONFIGURATOR_MEDIA[configurator].prefix}-gallery-1`) : null;
+  return slot ? `Photos tab → ${slot.group} → ${slot.label}` : "";
+}
+
 /** Where the card photo comes from, and how to change it. */
 function photoNote(slug: string, source: CardPhotoSource, canUpload: boolean) {
   const path = mediaPath(slug);
   if (source === "upload") return `Photo uploaded here.${path ? ` Remove it to use ${path} instead.` : ""}`;
   if (source === "media") return `Photo from ${path}.${canUpload ? " A photo uploaded here would replace it on this card." : ""}`;
   const where = [canUpload ? "here (Edit → Photo)" : "", path ? `in ${path}` : ""].filter(Boolean).join(" or ");
+  if (source === "product") {
+    const hero = heroPath(slug);
+    return `This product's Gallery photo 1${hero ? ` (${hero})` : ""}, shown until you upload one ${where}.`;
+  }
   if (source === "shop") return `Shop photo, shown until you upload one ${where}.`;
   return where ? `No photo yet: the card shows a paw. Upload one ${where}.` : "No photo yet: the card shows a paw.";
 }
@@ -170,7 +181,7 @@ export function LandingProductsPanel({
   }
 
   async function removePhoto(id: string) {
-    if (!window.confirm("Remove the photo uploaded for this card? The card goes back to its Media photo, or a paw if it has none.")) return;
+    if (!window.confirm("Remove the photo uploaded for this card? The card goes back to its Media photo, then the product's Gallery photo 1, or a paw if it has none.")) return;
     setSaving(true);
     setError("");
     setMessage("");
@@ -341,7 +352,7 @@ export function LandingProductsPanel({
 
       <Panel
         title="Products"
-        note="In page order. Card photo: the one uploaded here wins, then the card's photo in Photos tab → Landing page, then a shop photo; with none, the card shows a paw. Signature Gift Bundle and Desk Portrait stay Coming soon until you Edit them and tick Launch; they then open their own configurator at the prices in Pricing."
+        note="In page order. Card photo: the one uploaded here wins, then the card's photo in Photos tab → Landing page, then the product's own Gallery photo 1, then a shop photo; with none, the card shows a paw. Signature Gift Bundle and Desk Portrait stay Coming soon until you Edit them and tick Launch; they then open their own configurator at the prices in Pricing."
       >
         <ul className="divide-y divide-[#f3f4f6]">
           {products.map((product) => {
