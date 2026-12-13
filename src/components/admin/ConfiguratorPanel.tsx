@@ -100,6 +100,8 @@ const YP: ConfiguratorProduct = "you_and_your_pet";
 const FLOWS: ConfiguratorProduct[] = [MP, YP];
 /** Desk Portrait: one fixed size, no style, frame, background, pet-name/subtitle switches or priority (own Step 1/2). */
 const MD: ConfiguratorProduct = "mini_desk";
+/** Memorial Portrait: the Everyday form plus the Halo Effect switch. */
+const MEM: ConfiguratorProduct = "memorial";
 
 /** Multi-Pet / You & Your Pet switches and copy. Launch switches first: unapproved options stay off. */
 const FLOW_FIELDS: FieldDef[] = [
@@ -375,6 +377,10 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
     { key: "subtitlePlaceholder", skip: [MD], label: "Subtitle placeholder" },
     { key: "subtitleMax", skip: [MD], label: "Subtitle max letters" },
     { key: "subtitleDefaultOn", skip: [MD], label: "Subtitle switch starts on" },
+    { key: "showHalo", only: MEM, label: "Offer Halo Effect (price in Pricing → Add-ons → Halo effect)" },
+    { key: "haloTitle", only: MEM, label: "Halo Effect title" },
+    { key: "haloPrice", only: MEM, label: "Halo Effect price", hint: PRICE_HINT },
+    { key: "haloDescription", only: MEM, label: "Halo Effect description", long: true },
     { key: "showPriority", skip: [MD], label: "Offer Priority Preview (only once its price and turnaround are approved)" },
     { key: "priorityDefaultOn", skip: [MD], label: "Priority Preview starts on" },
     { key: "priorityTitle", skip: [MD], label: "Priority Preview title" },
@@ -436,6 +442,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
     { key: "subtitleLabel", label: "Subtitle label" },
     { key: "photoLabel", label: "Uploaded photo label", skip: [...FLOWS, MD] },
     { key: "priorityLabel", skip: [MD], label: "Priority Preview label" },
+    { key: "haloLabel", only: MEM, label: "Halo Effect label" },
     { key: "notAddedLabel", label: "Shown when a detail is empty", skip: FLOWS },
     { key: "removeLabel", label: "Remove button" },
     { key: "extrasHeading", label: "Add-ons box title" },

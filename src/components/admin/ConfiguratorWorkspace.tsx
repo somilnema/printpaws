@@ -87,6 +87,13 @@ function photoChecklist(product: ConfiguratorProduct, content: EverydayContent):
       items: tiles.map((bg) => ({ slotId: backgroundTileSlot(bg.id, prefix), label: bg.label })),
     },
   ];
+  if (product === "memorial" && content.step2.showHalo) {
+    lists.push({
+      title: "Step 2 options on show",
+      note: "Without its own photo, the Halo Effect switch shows the standard halo example.",
+      items: [{ slotId: `${prefix}-halo`, label: content.step2.haloTitle || "Halo Effect" }],
+    });
+  }
   if (product !== "everyday") {
     lists.push({
       title: "Places still showing the shared (single-pet) photo",

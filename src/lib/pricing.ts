@@ -165,7 +165,7 @@ export type PricingInput = {
   customPaymentAmount?: number;
   digitalDownloadAmount?: number;
   /** Which three-step configurator built this portrait. Multi-Pet and You & Your Pet add their own rules. */
-  configurator?: "everyday" | "multi_pet" | "you_and_your_pet" | "mini_desk" | "gift_bundle";
+  configurator?: "everyday" | "multi_pet" | "you_and_your_pet" | "memorial" | "mini_desk" | "gift_bundle";
   /** Signature Gift Bundle tier (gift_bundle only). */
   bundleTier?: BundleTier;
   /** Signature Gift Bundle: the optional paid greeting card (gift_bundle only). */
@@ -596,6 +596,8 @@ const LISTED_ADDONS = new Set([
   "digital_download",
   "desk_portrait",
   "halo_tribute",
+  // Memorial Portrait marker: the server adds it from `configurator`, so it never costs anything.
+  "memorial_portrait",
   // Desk Portrait / Signature Gift Bundle: server-derived tokens, priced by their own fields (never the legacy ₹100).
   "wooden_stand",
   "bundle_essential",

@@ -116,6 +116,8 @@ export type EverydayCartProps = {
   petName: string;
   subtitle: string;
   priority: boolean;
+  /** Memorial Portrait: the Halo Effect is on this portrait. */
+  halo?: boolean;
   itemPrice: number;
   qty: number;
   onQty: (qty: number) => void;
@@ -302,6 +304,9 @@ export function EverydayCart(props: EverydayCartProps) {
                       label={copy.priorityLabel}
                       value={formatRupee(catalog.priorityPreview)}
                     />
+                  ) : null}
+                  {props.halo ? (
+                    <Detail icon={<Sparkles size={18} strokeWidth={1.75} />} label={copy.haloLabel} value={formatRupee(catalog.halo)} />
                   ) : null}
                 </div>
                 <div className="space-y-4 p-4">

@@ -100,7 +100,7 @@ export default async function PortraitPage({ params }: PortraitPageProps) {
       ? stored
       : portraitBySlug(slug);
   if (!portrait?.pets || (stored && !launch && !productIsPurchasable(stored))) notFound();
-  // Everyday, Multi-Pet and You & Your Pet share the three-step configurator, each with its own admin content.
+  // Everyday, Multi-Pet, You & Your Pet and Memorial share the three-step configurator, each with its own admin content.
   const configurator = configuratorForSlug(portrait.slug);
   const [media, everydayContent, catalog, landing] = await Promise.all([
     loadSiteMedia(),

@@ -2,19 +2,28 @@
 // Defaults live here; /admin/configurator saves overrides that are merged on top.
 // Prices never live here: they come from Admin Pricing.
 // Multi-Pet and You & Your Pet reuse the same shape (plus `flow`), so they share every Everyday component.
+// Memorial Portrait is an Everyday-shaped one-pet flow with its own copy, photos and the Halo Effect option.
 
 import { BACKGROUNDS, LIMITED_BACKGROUNDS, optionSlug } from "@/lib/backgrounds";
 import { REVIEWS, REVIEWS_SUMMARY } from "@/lib/reviews";
 
 /** Products built on the Everyday three-step configurator. */
-export type ConfiguratorProduct = "everyday" | "multi_pet" | "you_and_your_pet" | "mini_desk" | "gift_bundle";
+export type ConfiguratorProduct = "everyday" | "multi_pet" | "you_and_your_pet" | "memorial" | "mini_desk" | "gift_bundle";
 
-export const CONFIGURATOR_PRODUCTS: ConfiguratorProduct[] = ["everyday", "multi_pet", "you_and_your_pet", "mini_desk", "gift_bundle"];
+export const CONFIGURATOR_PRODUCTS: ConfiguratorProduct[] = [
+  "everyday",
+  "multi_pet",
+  "you_and_your_pet",
+  "memorial",
+  "mini_desk",
+  "gift_bundle",
+];
 
 export const CONFIGURATOR_SLUGS: Record<ConfiguratorProduct, string> = {
   everyday: "everyday-pet-portrait",
   multi_pet: "multi-pet-portrait",
   you_and_your_pet: "you-and-your-pet",
+  memorial: "memorial-portrait",
   mini_desk: "mini-desk-portrait",
   gift_bundle: "signature-gift-bundle",
 };
@@ -23,6 +32,7 @@ export const CONFIGURATOR_NAMES: Record<ConfiguratorProduct, string> = {
   everyday: "Everyday Pet Portrait",
   multi_pet: "Multi-Pet Portrait",
   you_and_your_pet: "You & Your Pet Portrait",
+  memorial: "Memorial Portrait",
   mini_desk: "Desk Portrait",
   gift_bundle: "Signature Gift Bundle",
 };
@@ -32,6 +42,7 @@ export const CONFIGURATOR_MEDIA: Record<ConfiguratorProduct, { prefix: string; g
   everyday: { prefix: "everyday", group: "Everyday configurator" },
   multi_pet: { prefix: "multi-pet", group: "Multi-Pet configurator" },
   you_and_your_pet: { prefix: "you-pet", group: "You & Your Pet configurator" },
+  memorial: { prefix: "memorial", group: "Memorial configurator" },
   mini_desk: { prefix: "mini-desk", group: "Desk Portrait configurator" },
   gift_bundle: { prefix: "gift-bundle", group: "Gift Bundle configurator" },
 };
@@ -193,6 +204,11 @@ export type EverydayContent = {
     subtitlePlaceholder: string;
     subtitleMax: number;
     subtitleDefaultOn: boolean;
+    /** Memorial Portrait only: the paid Halo Effect switch (price from Pricing → Halo effect). */
+    showHalo: boolean;
+    haloTitle: string;
+    haloPrice: string;
+    haloDescription: string;
     showPriority: boolean;
     priorityDefaultOn: boolean;
     priorityTitle: string;
@@ -259,6 +275,7 @@ export type EverydayContent = {
     subtitleLabel: string;
     photoLabel: string;
     priorityLabel: string;
+    haloLabel: string;
     notAddedLabel: string;
     removeLabel: string;
     extrasHeading: string;
@@ -611,6 +628,10 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
     subtitlePlaceholder: "Our Little Sunshine",
     subtitleMax: 30,
     subtitleDefaultOn: true,
+    showHalo: false,
+    haloTitle: "Halo Effect",
+    haloPrice: "+ {price}",
+    haloDescription: "A soft golden halo drawn above your pet.",
     showPriority: true,
     priorityDefaultOn: false,
     priorityTitle: "Priority Preview",
@@ -717,6 +738,7 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
     subtitleLabel: "Subtitle",
     photoLabel: "Uploaded photo",
     priorityLabel: "Priority Preview",
+    haloLabel: "Halo Effect",
     notAddedLabel: "Not added",
     removeLabel: "Remove",
     extrasHeading: "Additional Products",
@@ -1083,6 +1105,49 @@ export const DEFAULT_YOU_PET_CONTENT: EverydayContent = (() => {
   return content;
 })();
 
+// Memorial Portrait: the Everyday one-pet flow in a gentler voice, with the Halo Effect offered in Step 2.
+export const DEFAULT_MEMORIAL_CONTENT: EverydayContent = (() => {
+  const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
+  content.header.productName = "Memorial Portrait";
+  Object.assign(content.step1, {
+    progressName: "Choose Their Portrait",
+    title: "Choose Their Portrait",
+    description: "Select a style and size for a hand-drawn portrait that honours your beloved companion.",
+  });
+  Object.assign(content.step2, {
+    progressName: "Personalize Their Tribute",
+    title: "Personalize Their Tribute",
+    description: "Choose a background and add the words that keep their memory close.",
+    petNameHeading: "2. Add Their Name",
+    petNameDescription: "Show your pet's name on the portrait.",
+    subtitleHeading: "3. Add a Memorial Line",
+    subtitleDescription: "Their dates or a few words, e.g. 2012 – 2025 or Forever in our hearts.",
+    subtitlePlaceholder: "Forever in our hearts",
+    subtitleMax: 40,
+    showHalo: true,
+    haloDescription: "A soft golden halo above their head, a gentle tribute to a soul at rest.",
+  });
+  Object.assign(content.step3, {
+    progressName: "Upload Their Photo",
+    title: "Upload Their Photo",
+    description: "Choose a clear photo you treasure. We'll carefully turn it into a hand-drawn portrait that honours their memory.",
+    reassurance: "You'll see a preview before printing, with unlimited revisions until it feels just like them.",
+  });
+  content.trust = [
+    { icon: "shield", label: "Preview before printing" },
+    { icon: "heart", label: "Drawn with care and love" },
+    { icon: "truck", label: "Free shipping across India" },
+  ];
+  Object.assign(content.cart, {
+    emptyText: "Complete the 3 steps and tap Add to Cart to review their portrait here.",
+    petNameLabel: "Their name",
+    subtitleLabel: "Memorial line",
+    giftTitle: "Wrap it with care 🤍",
+    giftDescription: "We'll wrap the portrait gently, ready to give to someone who misses them too.",
+  });
+  return content;
+})();
+
 // Desk Portrait handoff: one fixed size, wooden stand always included, 1 pet vertical / 2–3 pets horizontal.
 const DEFAULT_DESK: DeskContent = {
   petsHeading: "1. Select Number of Pets",
@@ -1297,6 +1362,7 @@ export const DEFAULT_GIFT_BUNDLE_CONTENT: EverydayContent = (() => {
 export function defaultContent(product: ConfiguratorProduct): EverydayContent {
   if (product === "multi_pet") return DEFAULT_MULTI_PET_CONTENT;
   if (product === "you_and_your_pet") return DEFAULT_YOU_PET_CONTENT;
+  if (product === "memorial") return DEFAULT_MEMORIAL_CONTENT;
   if (product === "mini_desk") return DEFAULT_MINI_DESK_CONTENT;
   if (product === "gift_bundle") return DEFAULT_GIFT_BUNDLE_CONTENT;
   return DEFAULT_EVERYDAY_CONTENT;

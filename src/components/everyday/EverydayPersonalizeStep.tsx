@@ -40,6 +40,9 @@ type Props = {
   onSubtitle: (v: string) => void;
   priorityPreview: boolean;
   onPriorityPreview: (v: boolean) => void;
+  /** Memorial Portrait: the Halo Effect switch. Shown only while the admin offers it (step2.showHalo). */
+  halo?: boolean;
+  onHalo?: (v: boolean) => void;
   onContinue: () => void;
   /** Media slot prefix for the background tiles ("multi-pet", "you-pet"). Everyday when omitted. */
   mediaPrefix?: string;
@@ -229,6 +232,8 @@ export function EverydayPersonalizeStep({
   onSubtitle,
   priorityPreview,
   onPriorityPreview,
+  halo = false,
+  onHalo,
   onContinue,
   mediaPrefix = "everyday",
   renumber = false,
@@ -246,6 +251,7 @@ export function EverydayPersonalizeStep({
   const standard = backgrounds.filter((bg) => !bg.limited);
   const limited = backgrounds.filter((bg) => bg.limited);
   const premium = formatRupee(catalog.premiumBackground);
+  const haloPhoto = useUploadedMedia(`${mediaPrefix}-halo`) || "/bonus-image/halo-effect.png";
 
   return (
     <div className="space-y-6">
@@ -365,6 +371,24 @@ export function EverydayPersonalizeStep({
       />
 
       {extraSection ? extraSection.render(heading(extraSection.heading)) : null}
+
+      {onHalo && copy.showHalo ? (
+        <div className="flex min-h-[72px] items-center gap-3 rounded-[12px] border border-[#EBD6C8] bg-white px-3 py-3">
+          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[8px] bg-[#FAF4EC]">
+            <Image src={haloPhoto} alt="" fill sizes="48px" className="object-cover" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-x-1.5 text-[16px] leading-tight">
+              <span className="font-semibold text-[#2D2D2D]">{copy.haloTitle}</span>
+              <span className="font-bold text-gray-500">{fill(copy.haloPrice, { price: formatRupee(catalog.halo) })}</span>
+            </p>
+            {copy.haloDescription ? (
+              <p className="mt-0.5 text-[13px] leading-snug text-[#6B5E53]">{copy.haloDescription}</p>
+            ) : null}
+          </div>
+          <Toggle on={halo} onToggle={() => onHalo(!halo)} label={copy.haloTitle} />
+        </div>
+      ) : null}
 
       {copy.showPriority ? (
         <div className="rounded-[12px] bg-[#FAF4EC] px-4 py-3">

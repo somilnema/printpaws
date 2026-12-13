@@ -37,6 +37,7 @@ export const MEDIA_SECTIONS = [
   "Gallery",
   "Step 1 · Portrait",
   "Step 2 · Background tiles",
+  "Step 2 · Options",
   "Step 3 · Photo guide",
   "Cart",
   "Below the form",
@@ -46,10 +47,11 @@ export const MEDIA_SECTIONS = [
 const S_GALLERY = MEDIA_SECTIONS[0];
 const S_STEP1 = MEDIA_SECTIONS[1];
 const S_TILES = MEDIA_SECTIONS[2];
-const S_GUIDE = MEDIA_SECTIONS[3];
-const S_CART = MEDIA_SECTIONS[4];
-const S_BELOW = MEDIA_SECTIONS[5];
-const S_REVIEWS = MEDIA_SECTIONS[6];
+const S_OPTIONS = MEDIA_SECTIONS[3];
+const S_GUIDE = MEDIA_SECTIONS[4];
+const S_CART = MEDIA_SECTIONS[5];
+const S_BELOW = MEDIA_SECTIONS[6];
+const S_REVIEWS = MEDIA_SECTIONS[7];
 
 /** Where each gallery photo also shows up (the order form switches the gallery to it). */
 const GALLERY_USES = [
@@ -319,6 +321,9 @@ export const MEDIA_SLOTS: MediaSlot[] = [
   { id: "you-pet-composition-solo", group: "You & Your Pet configurator", section: S_STEP1, label: "Me & My Pet card", hint: "Small photo on the Me & My Pet choice in Step 1: one person with one pet. Until you upload one, the card shows icons.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   { id: "you-pet-composition-family", group: "You & Your Pet configurator", section: S_STEP1, label: "My Family & Our Pet card", hint: "Small photo on the My Family & Our Pet choice in Step 1: a family with their pet. Until you upload one, the card shows icons.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   ...productPageSlots("you-pet", "You & Your Pet configurator", "a person with their pet", true),
+  ...productConfiguratorSlots("memorial", "Memorial configurator", "one pet, as a gentle tribute"),
+  { id: "memorial-halo", group: "Memorial configurator", section: S_OPTIONS, inherits: "/bonus-image/halo-effect.png", label: "Halo Effect option", hint: "Small square photo on the Halo Effect switch in Step 2 (shown while Halo Effect is on in Text & switches → Step 2). Until you upload one, the standard halo example is shown.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
+  ...productPageSlots("memorial", "Memorial configurator", "one pet, as a gentle tribute", true),
 
   // Desk Portrait: no style cards or background tiles (one fixed size, colour swatches only).
   ...DESK_PET_EXAMPLES.map(([n, label, layout, file]): MediaSlot => ({

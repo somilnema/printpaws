@@ -171,6 +171,8 @@ function flowOrderFields(body: CheckoutBody, quote: Quote, razorpayOrderId: stri
   const configured = flow && flow.ok ? flow : null;
   // Built from what was priced, never copied from the browser: staff and the print vendor act on this list.
   const pricedAddons = [
+    // Memorial portraits are one-pet orders like Everyday: the marker tells staff and the vendor which product it is.
+    quote.productType === "portrait" && text(body, "configurator") === "memorial" ? "memorial_portrait" : "",
     ...pricedAddonTokens(text(body, "addon")),
     body.priorityPreview === true ? "priority_preview" : "",
     configured?.details.halo_enabled ? "halo_tribute" : "",

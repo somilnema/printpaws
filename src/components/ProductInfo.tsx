@@ -73,6 +73,7 @@ import {
   compareAtPrice,
   CONFIGURATOR_MEDIA,
   CONFIGURATOR_SLUGS,
+  configuratorForSlug,
   DEFAULT_EVERYDAY_CONTENT,
   defaultContent,
   fill,
@@ -160,8 +161,8 @@ type SavedCart = Record<string, unknown>;
 type CartOwner = ConfiguratorProduct | "standard";
 
 /**
- * Pages that can show the same cart item. The home page, Memorial and Everyday are all one-photo flows and keep
- * sharing one cart as before; Multi-Pet and You & Your Pet carts carry their own photos and choices.
+ * Pages that can show the same cart item. The home page (standard form) and Everyday keep sharing one cart as before.
+ * Memorial carries its own text and Halo Effect, and Multi-Pet / You & Your Pet their own photos and choices.
  */
 function cartGroup(owner: CartOwner) {
   return owner === "standard" || owner === "everyday" ? "single" : owner;
@@ -180,7 +181,11 @@ function cartProductOf(saved: SavedCart): CartOwner {
 
 /** Page that shows a saved cart: where it was added ("/" or a product page), else the product's page. */
 function savedCartPath(saved: SavedCart, product: CartOwner) {
-  if (typeof saved.cartPath === "string" && /^\/(portraits\/[a-z0-9-]+)?$/.test(saved.cartPath)) return saved.cartPath;
+  const path = typeof saved.cartPath === "string" && /^\/(portraits\/[a-z0-9-]+)?$/.test(saved.cartPath) ? saved.cartPath : "";
+  // The page it was added on must still be able to show it: Memorial carts saved while that page used the
+  // standard form open on the Everyday page instead of being replaced by the Memorial configurator.
+  const pageOwner: CartOwner = path.startsWith("/portraits/") ? configuratorForSlug(path.slice("/portraits/".length)) ?? "standard" : "standard";
+  if (path && cartGroup(pageOwner) === cartGroup(product)) return path;
   return `/portraits/${product === "standard" ? CONFIGURATOR_SLUGS.everyday : CONFIGURATOR_SLUGS[product]}`;
 }
 
@@ -244,8 +249,8 @@ type ProductInfoProps = {
   /** Live prices from the server, so the first paint never shows the built-in defaults. */
   initialCatalog?: PriceCatalog | null;
   /**
-   * Standard flow only (Memorial Portrait page): the style, size, pet, frame, background and add-on choices use the
-   * Everyday configurator's compact boxes. The home page leaves it off and keeps the classic boxes.
+   * Standard flow only (product pages without a configurator, e.g. custom landing portraits): the style, size, pet,
+   * frame, background and add-on choices use the Everyday configurator's compact boxes. The home page leaves it off.
    */
   compactChoices?: boolean;
 };
@@ -258,13 +263,16 @@ export function ProductInfo({
   initialCatalog,
   compactChoices = false,
 }: ProductInfoProps = {}) {
-  // "everyday" = the Everyday three-step design. Multi-Pet and You & Your Pet use it with their own content.
+  // "everyday" = the Everyday three-step design. Every configurator product uses it with its own content.
   const everyday = flow !== "standard";
   const compact = !everyday && compactChoices;
   const configurator: ConfiguratorProduct | null = flow === "standard" ? null : flow;
   const flowProduct: FlowProduct | null = flow === "multi_pet" || flow === "you_and_your_pet" ? flow : null;
   const isMulti = flowProduct === "multi_pet";
   const isYouPet = flowProduct === "you_and_your_pet";
+  // Everyday and Memorial: one pet, one photo. Memorial adds the Halo Effect switch in Step 2.
+  const isMemorial = flow === "memorial";
+  const onePhotoFlow = flow === "everyday" || isMemorial;
   // Desk Portrait / Signature Gift Bundle: Everyday design with their own steps (never FlowProducts).
   const isDesk = flow === "mini_desk";
   const isBundle = flow === "gift_bundle";
@@ -276,7 +284,7 @@ export function ProductInfo({
   const mediaPrefix = configurator ? CONFIGURATOR_MEDIA[configurator].prefix : "everyday";
   /** Pets value each product prices with: Everyday one pet, You & Your Pet "human", Multi-Pet the chosen count. */
   const productPets = (pets: string) =>
-    flow === "everyday" || isBundle
+    onePhotoFlow || isBundle
       ? "one"
       : isDesk
         ? DESK_PET_IDS[deskPets - 1] || "one"
@@ -650,7 +658,7 @@ export function ProductInfo({
       console.warn("Failed to load persisted cart cache:", e);
     }
     // Changing pets here would silently change the portrait already in the cart.
-    if (flow === "everyday") {
+    if (onePhotoFlow) {
       if (!cartHasPortrait) setSelectedPets("one");
     } else if (flowProduct) {
       if (!restoredOwnChoices) setSelectedPets(isYouPet ? "human" : "two");
@@ -928,6 +936,8 @@ export function ProductInfo({
     };
   }, [showCart, showCheckout, showSandboxModal]);
 
+  // Priced only while the admin offers it on this page (a saved cart may still hold it).
+  const haloEffectOn = isMemorial && content.step2.showHalo && selectedAddOn === "halo_effect";
   const pricingInput: PricingInput = {
     productType,
     // Desk Portrait has one fixed size and no style (the server ignores both for its price).
@@ -935,7 +945,7 @@ export function ProductInfo({
     size: isDesk ? deskProductionSize : selectedSize,
     numPets: everyday ? pricedPets : selectedPets,
     background: isDesk ? deskColour : selectedBg,
-    addon: everyday ? "none" : selectedAddOn,
+    addon: everyday ? (haloEffectOn ? "halo_effect" : "none") : selectedAddOn,
     giftWrap,
     priorityPreview: everyday ? priorityPreview : false,
     cartQty,
@@ -948,6 +958,8 @@ export function ProductInfo({
     couponCode: appliedCoupon,
     couponRule,
     paymentMethod: productType === "portrait" ? paymentMethod : "prepaid",
+    // Memorial: tells the server which product this one-pet order is (it adds the order's memorial marker).
+    ...(isMemorial ? { configurator: "memorial" as const } : {}),
     ...(flowProduct
       ? {
           configurator: flowProduct,
@@ -1031,8 +1043,11 @@ export function ProductInfo({
     if (!content.extras.desk.visible) setAddDesk(false);
     if (!content.cart.showGift) setGiftWrap(false);
     if (!content.step2.showPriority) setPriorityPreview(false);
+    if (isMemorial && !content.step2.showHalo) setSelectedAddOn((current) => (current === "halo_effect" ? "none" : current));
   }, [
     everyday,
+    isMemorial,
+    content.step2.showHalo,
     content.extras.mug.visible,
     content.extras.magnet.visible,
     content.extras.digital.visible,
@@ -1228,7 +1243,7 @@ export function ProductInfo({
 
   const validateStep3 = () => {
     const errors: Record<string, string> = {};
-    if (flow === "everyday") {
+    if (onePhotoFlow) {
       if (!selectedFile) errors.photo = content.step3.photoError;
       if (photoStatus === "error") errors.photo = photoError || content.step3.photoError;
     }
@@ -1516,7 +1531,7 @@ export function ProductInfo({
       productType === "portrait" && everyday ? (isDesk ? deskColourLabel : backgroundLabel(selectedBg)) : "",
     addon: productType === "portrait"
       ? [
-          everyday ? "" : selectedAddOn !== "none" ? selectedAddOn : "",
+          everyday ? (haloEffectOn ? "halo_effect" : "") : selectedAddOn !== "none" ? selectedAddOn : "",
           everyday && priorityPreview ? "priority_preview" : "",
           tributeOn ? "halo_tribute" : "",
           addMug ? "custom_mug" : "",
@@ -1525,7 +1540,7 @@ export function ProductInfo({
           everyday && addDesk ? "desk_portrait" : "",
         ].filter(Boolean).join(", ") || "none"
       : productType,
-    petName: effectivePetName || (flowProduct || newProduct ? content.header.productName : PRODUCT_LABELS[productType]),
+    petName: effectivePetName || (flowProduct || newProduct || isMemorial ? content.header.productName : PRODUCT_LABELS[productType]),
     memorialText: everyday ? effectiveSubtitle : memorialText,
     giftWrap,
     portraitStyle: productType === "portrait" ? (isDesk ? "framed" : portraitStyle) : productType,
@@ -2299,10 +2314,11 @@ export function ProductInfo({
             {`+${formatRupee(deskExtraAmount)} · ${deskPetsLabel}`}
           </p>
         ) : null}
-        {productType === "portrait" && everyday && ((breakdown.priority || 0) + breakdown.premiumBg + (breakdown.tribute || 0) > 0) ? (
+        {productType === "portrait" && everyday && ((breakdown.priority || 0) + breakdown.premiumBg + (breakdown.tribute || 0) + breakdown.halo > 0) ? (
           <p className="mt-1 text-[12px] font-medium text-[#8B7B6B]">
             {[
               breakdown.premiumBg > 0 ? `${formatRupee(breakdown.premiumBg)} ${content.step2.limitedHeading}` : "",
+              breakdown.halo > 0 ? `${formatRupee(breakdown.halo)} ${content.step2.haloTitle}` : "",
               (breakdown.priority || 0) > 0 ? `${formatRupee(breakdown.priority)} ${content.step2.priorityTitle}` : "",
               (breakdown.tribute || 0) > 0 ? `${formatRupee(breakdown.tribute)} ${flowCopy?.haloCartLabel || ""}` : "",
             ]
@@ -2696,6 +2712,8 @@ export function ProductInfo({
                   }}
                   priorityPreview={priorityPreview}
                   onPriorityPreview={setPriorityPreview}
+                  halo={haloEffectOn}
+                  onHalo={isMemorial ? (on) => setSelectedAddOn(on ? "halo_effect" : "none") : undefined}
                   onContinue={() => void handleContinueFromStep2()}
                   mediaPrefix={mediaPrefix}
                   renumber={Boolean(flowProduct)}
@@ -3535,6 +3553,7 @@ export function ProductInfo({
                   petName={effectivePetName}
                   subtitle={effectiveSubtitle}
                   priority={priorityPreview}
+                  halo={haloEffectOn}
                   itemPrice={Math.max(0, portraitBaseAmount - breakdown.wrap - greetingLineAmount)}
                   qty={cartQty}
                   onQty={setCartQty}
