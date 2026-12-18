@@ -184,7 +184,7 @@ async function lockApprovedVersion(input: {
     order_id: input.orderId,
     kind: "approved",
     image_url: preview.image_url,
-    note: "This picture is locked and sent to the frame maker.",
+    note: "This picture is locked and sent for production.",
     created_by: input.actor,
   });
   await recordEvent({
@@ -348,6 +348,6 @@ export async function acceptLatestForShipment(orderId: string, actor: string) {
     orderId,
     phone: String(order.customer_phone || ""),
     actor,
-    detail: "Admin accepted the latest picture after both revision rounds and sent the order to the frame maker.",
+    detail: "Admin accepted the latest picture after both revision rounds and sent the order for production.",
   });
 }

@@ -415,7 +415,7 @@ function OrdersList({
     { id: "", label: "All" },
     { id: "turn", label: "Your turn" },
     { id: "overdue", label: "Overdue" },
-    { id: "production", label: "With the frame maker or shipped" },
+    { id: "production", label: "In production or shipped" },
     ...STAGE_FILTERS.filter(Boolean).map((id) => ({ id, label: stageLabel(id) })),
   ];
 

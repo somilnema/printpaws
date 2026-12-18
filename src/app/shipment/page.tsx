@@ -258,7 +258,7 @@ function ShipmentShell({
 
           {section === "overview" ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat label="Sent to frame maker" value={counts.production} hint="Approved, hard copy in progress" onClick={() => openOrders("in_production")} />
+              <Stat label="Send for production" value={counts.production} hint="Approved, hard copy in progress" onClick={() => openOrders("in_production")} />
               <Stat label="Ready to ship" value={counts.ready} hint="Hard copy prepared, waiting for a tracking link" onClick={() => openOrders("final_approval")} />
               <Stat label="Shipped" value={counts.shipped} hint="Tracking link saved" onClick={() => openOrders("shipped")} />
               <Stat label="Delivered" value={counts.delivered} hint="Marked delivered" onClick={() => openOrders("delivered")} />
@@ -275,7 +275,7 @@ function ShipmentShell({
                 {(
                   [
                     ["", "All"],
-                    ["in_production", "Sent to frame maker"],
+                    ["in_production", "Send for production"],
                     ["final_approval", "Ready to ship"],
                     ["shipped", "Shipped"],
                     ["delivered", "Delivered"],
@@ -473,7 +473,7 @@ function ShipmentCard({
                   setProblem("The vendor API is turned off. Mark the hard copy ready, or paste the tracking link below, or ask admin to turn the vendor API on in Messages.");
                   return;
                 }
-                setNotice(result.trackingSaved ? "Vendor sent a tracking link. The customer was emailed." : "Vendor accepted the order. Mark it ready when the frame is prepared, or paste the tracking link when you have it.");
+                setNotice(result.trackingSaved ? "Vendor sent a tracking link. The customer was emailed." : "Vendor accepted the order. Mark it ready when production is prepared, or paste the tracking link when you have it.");
                 await onChanged();
               }}
             >
@@ -483,7 +483,7 @@ function ShipmentCard({
 
           {staffCanMarkReady(order.fulfillment_stage) ? (
             <div className="space-y-2">
-              <p className="text-xs text-[#6b7280]">The frame maker is preparing the hard copy. Mark it ready when it is prepared for shipment.</p>
+              <p className="text-xs text-[#6b7280]">This order is in production. Mark it ready when the hard copy is prepared for shipment.</p>
               <button
                 type="button"
                 disabled={busy}

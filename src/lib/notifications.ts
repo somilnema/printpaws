@@ -173,7 +173,7 @@ export async function notifyShipmentQueued(input: {
   petName: string;
   portalUrl: string;
 }) {
-  const subject = `Frame maker: ${input.petName || "Peternity order"}`;
+  const subject = `Send for production: ${input.petName || "Peternity order"}`;
   return sendTracked({
     orderId: input.orderId,
     eventKey: `shipment_queued:${input.orderId}`,

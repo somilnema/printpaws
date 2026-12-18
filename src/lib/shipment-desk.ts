@@ -74,7 +74,7 @@ export async function recordReadyToShip(input: { orderId: string; actor: string 
   if (!order) return { ok: false as const, error };
   const workflow = await workflowFor(input.orderId);
   if (!workflow || workflow.status !== "in_production") {
-    return { ok: false as const, error: "Mark this ready to ship after the frame maker finishes the hard copy." };
+    return { ok: false as const, error: "Mark this ready to ship after production finishes the hard copy." };
   }
   if (!workflow.approved_update_id) {
     return { ok: false as const, error: "The approved picture is not locked yet." };

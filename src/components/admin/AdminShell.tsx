@@ -722,9 +722,9 @@ function OrderDetail({
             type="button"
             disabled={busy}
             className={buttonClass}
-            onClick={() => run(() => acceptLatestArtwork(order.id || ""), "Latest picture accepted and sent to the frame maker.")}
+            onClick={() => run(() => acceptLatestArtwork(order.id || ""), "Latest picture accepted and sent for production.")}
           >
-            Accept latest picture and send to the frame maker
+            Accept latest picture and send for production
           </button>
         ) : null}
         {artworkIsOpen(order.fulfillment_stage) && order.sla_started_at && cap ? (
@@ -773,7 +773,7 @@ function OrderDetail({
         ) : null}
         {staffCanMarkReady(order.fulfillment_stage) ? (
           <div className="space-y-2">
-            <p className="text-[#6b7280]">The frame maker is preparing the hard copy. Mark it ready when the frame is prepared for shipment.</p>
+            <p className="text-[#6b7280]">This order is in production. Mark it ready when the hard copy is prepared for shipment.</p>
             <button
               type="button"
               disabled={busy}

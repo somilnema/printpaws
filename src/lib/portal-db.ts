@@ -369,7 +369,7 @@ export async function saveWorkflow(orderId: string, currentStatus: string, patch
   if (error) {
     if (tableMissing(error)) throw new Error(SETUP_MESSAGE);
     if (/order_workflow_status_check|in_production/i.test(error.message || "")) {
-      throw new Error("The frame-maker step is not in Supabase yet. Open the SQL editor, run supabase/production-status.sql, then refresh.");
+      throw new Error("The production step is not in Supabase yet. Open the SQL editor, run supabase/production-status.sql, then refresh.");
     }
     throw error;
   }

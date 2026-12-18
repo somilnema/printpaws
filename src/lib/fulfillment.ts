@@ -46,7 +46,7 @@ const STAGE_LABELS: Record<string, string> = {
   artwork_review: "Artwork review",
   revision_requested: "Revision requested",
   revision_in_progress: "Revision in progress",
-  in_production: "Sent to frame maker",
+  in_production: "Send for production",
   final_approval: "Ready to ship",
   shipped: "Shipped",
   delivered: "Delivered",
