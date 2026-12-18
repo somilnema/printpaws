@@ -105,7 +105,7 @@ export async function getShipmentDashboard(): Promise<ShipmentDashboard | null> 
   }
   const vendorByOrder = new Map(vendorAttempts.map((attempt) => [attempt.order_id, attempt]));
   const workflowById = new Map(queued.rows.map((row) => [row.order_id, row]));
-  const rank: Record<string, number> = { final_approval: 0, shipped: 1, delivered: 2 };
+  const rank: Record<string, number> = { in_production: 0, final_approval: 1, shipped: 2, delivered: 3 };
 
   const orders = ((data ?? []) as Array<Omit<ShipmentOrder, "updates" | "teamNotes" | "vendor" | "fulfillment_stage" | "tracking_url" | "tracking_saved_by" | "tracking_saved_at" | "approved_update_id" | "approved_at" | "delivered_at" | "delivered_by">>)
     .map((order) => {

@@ -20,7 +20,7 @@ export async function recordShipmentLink(input: { orderId: string; trackingUrl: 
   const { order, error } = await loadOrder(input.orderId);
   if (!order) return { ok: false as const, error };
   const workflow = await workflowFor(input.orderId);
-  if (!workflow || (workflow.status !== "final_approval" && workflow.status !== "shipped")) {
+  if (!workflow || (workflow.status !== "in_production" && workflow.status !== "final_approval" && workflow.status !== "shipped")) {
     return { ok: false as const, error: "A tracking link can be saved after the customer approves the picture." };
   }
   if (!workflow.approved_update_id) {
@@ -31,13 +31,18 @@ export async function recordShipmentLink(input: { orderId: string; trackingUrl: 
   }
 
   const savedAt = new Date().toISOString();
-  const firstLink = workflow.status === "final_approval";
-  const saved = await saveWorkflow(input.orderId, workflow.status, {
-    status: "shipped",
-    tracking_url: link,
-    tracking_saved_by: input.actor,
-    tracking_saved_at: savedAt,
-  });
+  const firstLink = workflow.status !== "shipped";
+  let saved = false;
+  try {
+    saved = await saveWorkflow(input.orderId, workflow.status, {
+      status: "shipped",
+      tracking_url: link,
+      tracking_saved_by: input.actor,
+      tracking_saved_at: savedAt,
+    });
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : "This tracking link could not be saved. Refresh and try again." };
+  }
   if (!saved) return { ok: false as const, error: "This tracking link could not be saved. Refresh and try again." };
 
   await recordEvent({
@@ -62,6 +67,37 @@ export async function recordShipmentLink(input: { orderId: string; trackingUrl: 
   }
 
   return { ok: true as const, updated: true };
+}
+
+export async function recordReadyToShip(input: { orderId: string; actor: string }) {
+  const { order, error } = await loadOrder(input.orderId);
+  if (!order) return { ok: false as const, error };
+  const workflow = await workflowFor(input.orderId);
+  if (!workflow || workflow.status !== "in_production") {
+    return { ok: false as const, error: "Mark this ready to ship after the frame maker finishes the hard copy." };
+  }
+  if (!workflow.approved_update_id) {
+    return { ok: false as const, error: "The approved picture is not locked yet." };
+  }
+
+  let saved = false;
+  try {
+    saved = await saveWorkflow(input.orderId, "in_production", {
+      status: "final_approval",
+    });
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : "This order could not be marked ready to ship. Refresh and try again." };
+  }
+  if (!saved) return { ok: false as const, error: "This order could not be marked ready to ship. Refresh and try again." };
+
+  await recordEvent({
+    order_id: input.orderId,
+    actor: input.actor,
+    action: "ready_to_ship",
+    detail: "Hard copy is ready for shipment.",
+  });
+
+  return { ok: true as const };
 }
 
 export async function recordDelivery(input: { orderId: string; actor: string }) {

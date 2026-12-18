@@ -45,7 +45,7 @@ export function OrderHistory({
           <div key={update.id} className="rounded-2xl bg-[#fcf8f5] p-3 space-y-2">
             <p className="text-xs text-gray-400 font-inter">
               {kindLabel(update.kind)}
-              {update.id === approvedUpdateId ? " · locked for shipment" : ""}
+              {update.id === approvedUpdateId ? " · locked" : ""}
               {update.created_at ? ` · ${formatDate(update.created_at)}` : ""}
             </p>
             {update.note ? <NoteBody note={update.note} className="text-sm text-[#1a1a1b] font-inter" /> : null}

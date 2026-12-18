@@ -146,7 +146,7 @@ export function MessagesPanel() {
 
       <Panel
         title="Vendor API"
-        note="When a picture is approved, Peternity can send the order to your vendor. If they reply with a tracking link, it is saved and the customer is emailed. If the call fails, or no link comes back, the shipment desk still pastes the link."
+        note="When a picture is approved, Peternity sends the order to the frame maker. If they reply with a tracking link, it is saved and the customer is emailed. If the call fails, or no link comes back, admin or the shipment desk marks the hard copy ready and pastes the link."
       >
         <form onSubmit={handleVendor} className="space-y-3">
           <label className="flex items-center gap-2 text-sm">

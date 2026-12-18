@@ -43,6 +43,7 @@ create table if not exists public.order_workflow (
       'artwork_review',
       'revision_requested',
       'revision_in_progress',
+      'in_production',
       'final_approval',
       'shipped',
       'delivered',

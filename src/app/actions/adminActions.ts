@@ -213,7 +213,7 @@ function buildDashboard(
     return {
       id: artist.id,
       name: artist.name,
-      open: assigned.filter((order) => artworkIsOpen(order.fulfillment_stage) || order.fulfillment_stage === "final_approval").length,
+      open: assigned.filter((order) => artworkIsOpen(order.fulfillment_stage) || order.fulfillment_stage === "in_production" || order.fulfillment_stage === "final_approval").length,
       overdue: assigned.filter((order) => order.overdue).length,
     };
   });

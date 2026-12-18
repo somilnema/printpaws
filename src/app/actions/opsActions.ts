@@ -4,6 +4,7 @@ import { getAdminSession } from "@/lib/admin-auth";
 import { getArtistSession } from "@/lib/artist-auth";
 import { deleteTeamNote, findTeamNote, insertTeamNote, workflowFor } from "@/lib/portal-db";
 import { getShipmentSession } from "@/lib/shipment-auth";
+import { recordReadyToShip } from "@/lib/shipment-desk";
 import { sendOrderToVendor } from "@/lib/vendor";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -56,4 +57,13 @@ export async function sendToVendor(orderId: string) {
   if (!admin && !shipment) return { ok: false as const, error: "Sign in again to continue." };
   const actor = admin?.user || shipment?.user || "team";
   return sendOrderToVendor({ orderId, actor });
+}
+
+export async function markReadyToShip(orderId: string) {
+  if (!orderId) return { ok: false as const, error: "Missing order." };
+  const admin = await getAdminSession();
+  const shipment = admin ? null : await getShipmentSession();
+  if (!admin && !shipment) return { ok: false as const, error: "Sign in again to continue." };
+  const actor = admin?.user || shipment?.user || "team";
+  return recordReadyToShip({ orderId, actor });
 }

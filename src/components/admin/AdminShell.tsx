@@ -21,7 +21,7 @@ import {
   type AdminOrderDetails,
   type ArtistAccount,
 } from "@/app/actions/adminActions";
-import { addTeamNote, removeTeamNote, sendToVendor } from "@/app/actions/opsActions";
+import { addTeamNote, markReadyToShip, removeTeamNote, sendToVendor } from "@/app/actions/opsActions";
 import { getSiteMediaAdmin, type SiteMediaAdmin } from "@/app/actions/mediaActions";
 import { getLandingProductsAdmin } from "@/app/actions/landingActions";
 import { getLandingContentAdmin, type LandingContentAdmin } from "@/app/actions/landingContentActions";
@@ -43,7 +43,7 @@ import { OrderConfiguration } from "@/components/OrderConfiguration";
 import { ADMIN_SECTIONS, CONFIGURATOR_PATH, sectionTabClass } from "@/components/admin/DeskSwitch";
 import { buttonClass, dangerButtonClass, DeskLogo, errorClass, ghostButtonClass, inputClass, okClass, Panel, warnClass } from "@/components/admin/ui";
 import { orderInRange, rangeBounds, type DateRange } from "@/lib/admin-analytics";
-import { adminCanAssign, adminCanCancel, adminCanHold, artworkIsOpen, maximumDueAt, readableAddon, safeTrackingUrl, stageLabel } from "@/lib/fulfillment";
+import { adminCanAssign, adminCanCancel, adminCanHold, artworkIsOpen, maximumDueAt, readableAddon, safeTrackingUrl, staffCanMarkReady, staffCanSendToVendor, stageLabel } from "@/lib/fulfillment";
 import { isWatermarkedProof, storedPetPhotoUrl } from "@/lib/pet-photo";
 
 type Section = Exclude<(typeof ADMIN_SECTIONS)[number]["id"], "configurator">;
@@ -350,6 +350,7 @@ const STAGES = [
   "artwork_review",
   "revision_requested",
   "revision_in_progress",
+  "in_production",
   "final_approval",
   "shipped",
   "delivered",
@@ -721,9 +722,9 @@ function OrderDetail({
             type="button"
             disabled={busy}
             className={buttonClass}
-            onClick={() => run(() => acceptLatestArtwork(order.id || ""), "Latest picture accepted and moved to shipment.")}
+            onClick={() => run(() => acceptLatestArtwork(order.id || ""), "Latest picture accepted and sent to the frame maker.")}
           >
-            Accept latest picture and move to shipment
+            Accept latest picture and send to the frame maker
           </button>
         ) : null}
         {artworkIsOpen(order.fulfillment_stage) && order.sla_started_at && cap ? (
@@ -742,7 +743,7 @@ function OrderDetail({
             </button>
           </form>
         ) : null}
-        {order.fulfillment_stage === "final_approval" || order.fulfillment_stage === "shipped" ? (
+        {staffCanSendToVendor(order.fulfillment_stage) ? (
           <div className="space-y-2">
             {vendor ? (
               <p className="text-[#6b7280]">
@@ -751,7 +752,7 @@ function OrderDetail({
                 {vendor.error ? ` · ${vendor.error}` : ""}
               </p>
             ) : (
-              <p className="text-[#6b7280]">No vendor call yet. The shipment desk can still paste the tracking link.</p>
+              <p className="text-[#6b7280]">No vendor call yet. Admin or the shipment desk can still mark this ready and paste the tracking link.</p>
             )}
             <button
               type="button"
@@ -767,6 +768,19 @@ function OrderDetail({
               }
             >
               Send to vendor
+            </button>
+          </div>
+        ) : null}
+        {staffCanMarkReady(order.fulfillment_stage) ? (
+          <div className="space-y-2">
+            <p className="text-[#6b7280]">The frame maker is preparing the hard copy. Mark it ready when the frame is prepared for shipment.</p>
+            <button
+              type="button"
+              disabled={busy}
+              className={buttonClass}
+              onClick={() => run(() => markReadyToShip(order.id || ""), "Marked ready to ship.")}
+            >
+              Mark ready to ship
             </button>
           </div>
         ) : null}

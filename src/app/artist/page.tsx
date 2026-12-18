@@ -38,6 +38,7 @@ const STAGE_FILTERS = [
   "artwork_review",
   "revision_requested",
   "revision_in_progress",
+  "in_production",
   "final_approval",
   "shipped",
   "delivered",
@@ -222,7 +223,7 @@ function ArtistShell({
       turn: orders.filter(needsArtist).length,
       customer: orders.filter((order) => order.fulfillment_stage === "artwork_review").length,
       production: orders.filter((order) =>
-        order.fulfillment_stage === "final_approval" || order.fulfillment_stage === "shipped" || order.fulfillment_stage === "delivered"
+        order.fulfillment_stage === "in_production" || order.fulfillment_stage === "final_approval" || order.fulfillment_stage === "shipped" || order.fulfillment_stage === "delivered"
       ).length,
       overdue: orders.filter((order) => isOverdue(order.fulfillment_stage, order.due_at)).length,
     };
@@ -232,7 +233,7 @@ function ArtistShell({
     const q = query.trim().toLowerCase();
     return portal.orders.filter((order) => {
       if (stage === "turn" && !needsArtist(order)) return false;
-      if (stage === "production" && order.fulfillment_stage !== "final_approval" && order.fulfillment_stage !== "shipped" && order.fulfillment_stage !== "delivered") return false;
+      if (stage === "production" && order.fulfillment_stage !== "in_production" && order.fulfillment_stage !== "final_approval" && order.fulfillment_stage !== "shipped" && order.fulfillment_stage !== "delivered") return false;
       if (stage === "overdue" && !isOverdue(order.fulfillment_stage, order.due_at)) return false;
       if (stage && stage !== "turn" && stage !== "production" && stage !== "overdue" && (order.fulfillment_stage || "ready_for_artwork") !== stage) return false;
       if (!q) return true;
@@ -414,7 +415,7 @@ function OrdersList({
     { id: "", label: "All" },
     { id: "turn", label: "Your turn" },
     { id: "overdue", label: "Overdue" },
-    { id: "production", label: "Approved or shipped" },
+    { id: "production", label: "With the frame maker or shipped" },
     ...STAGE_FILTERS.filter(Boolean).map((id) => ({ id, label: stageLabel(id) })),
   ];
 

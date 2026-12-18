@@ -12,6 +12,7 @@ export const WORKFLOW_STATUSES = [
   "artwork_review",
   "revision_requested",
   "revision_in_progress",
+  "in_production",
   "final_approval",
   "shipped",
   "delivered",
@@ -45,6 +46,7 @@ const STAGE_LABELS: Record<string, string> = {
   artwork_review: "Artwork review",
   revision_requested: "Revision requested",
   revision_in_progress: "Revision in progress",
+  in_production: "Sent to frame maker",
   final_approval: "Ready to ship",
   shipped: "Shipped",
   delivered: "Delivered",
@@ -65,6 +67,7 @@ const FLOW = [
   "ready_for_artwork",
   "artwork_in_progress",
   "artwork_review",
+  "in_production",
   "final_approval",
   "shipped",
   "delivered",
@@ -167,6 +170,7 @@ export function adminCanHold(stage?: string | null) {
     stage === "awaiting_images" ||
     stage === "ready_for_artwork" ||
     artworkIsOpen(stage) ||
+    stage === "in_production" ||
     stage === "final_approval"
   );
 }
@@ -176,14 +180,22 @@ export function adminCanCancel(stage?: string | null) {
 }
 
 export function shipperCanAddTracking(stage?: string | null) {
-  return stage === "final_approval" || stage === "shipped";
+  return stage === "in_production" || stage === "final_approval" || stage === "shipped";
 }
 
 export function shipperCanMarkDelivered(stage?: string | null) {
   return stage === "shipped";
 }
 
-export const SHIPMENT_QUEUE = ["final_approval", "shipped", "delivered"] as const;
+export function staffCanMarkReady(stage?: string | null) {
+  return stage === "in_production";
+}
+
+export function staffCanSendToVendor(stage?: string | null) {
+  return stage === "in_production" || stage === "final_approval" || stage === "shipped";
+}
+
+export const SHIPMENT_QUEUE = ["in_production", "final_approval", "shipped", "delivered"] as const;
 
 export function safeTrackingUrl(value?: string | null) {
   const url = String(value ?? "").trim();

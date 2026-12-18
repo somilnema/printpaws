@@ -139,7 +139,10 @@ export async function sendOrderToVendor(input: { orderId: string; actor: string 
     .select("status, approved_update_id, approved_at, tracking_url")
     .eq("order_id", input.orderId)
     .maybeSingle();
-  if (!workflow?.approved_update_id || (workflow.status !== "final_approval" && workflow.status !== "shipped")) {
+  if (
+    !workflow?.approved_update_id ||
+    (workflow.status !== "in_production" && workflow.status !== "final_approval" && workflow.status !== "shipped")
+  ) {
     return { ok: false as const, error: "Send an order to the vendor only after the picture is approved.", skipped: false };
   }
 

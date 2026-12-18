@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { addTeamNote, removeTeamNote, sendToVendor } from "@/app/actions/opsActions";
+import { addTeamNote, markReadyToShip, removeTeamNote, sendToVendor } from "@/app/actions/opsActions";
 import {
   getShipmentDashboard,
   markShipmentDelivered,
@@ -15,11 +15,11 @@ import { OrderTimeline } from "@/components/OrderTimeline";
 import { PasswordInput } from "@/components/PasswordInput";
 import { sectionTabClass } from "@/components/admin/DeskSwitch";
 import { buttonClass, DeskLogo, errorClass, ghostButtonClass, inputClass, okClass, warnClass } from "@/components/admin/ui";
-import { readableAddon, safeTrackingUrl, shipperCanAddTracking, shipperCanMarkDelivered, stageLabel } from "@/lib/fulfillment";
+import { readableAddon, safeTrackingUrl, shipperCanAddTracking, shipperCanMarkDelivered, staffCanMarkReady, staffCanSendToVendor, stageLabel } from "@/lib/fulfillment";
 import { isWatermarkedProof, storedPetPhotoUrl } from "@/lib/pet-photo";
 
 type Section = "overview" | "orders";
-type Filter = "" | "final_approval" | "shipped" | "delivered";
+type Filter = "" | "in_production" | "final_approval" | "shipped" | "delivered";
 
 const NAV: { id: Section; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -177,6 +177,7 @@ function ShipmentShell({
   const counts = useMemo(() => {
     const orders = dashboard.orders;
     return {
+      production: orders.filter((order) => order.fulfillment_stage === "in_production").length,
       ready: orders.filter((order) => order.fulfillment_stage === "final_approval").length,
       shipped: orders.filter((order) => order.fulfillment_stage === "shipped").length,
       delivered: orders.filter((order) => order.fulfillment_stage === "delivered").length,
@@ -256,8 +257,9 @@ function ShipmentShell({
           {dashboard.warning ? <p className={warnClass}>{dashboard.warning}</p> : null}
 
           {section === "overview" ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Stat label="Ready to ship" value={counts.ready} hint="Approved, waiting for a tracking link" onClick={() => openOrders("final_approval")} />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Stat label="Sent to frame maker" value={counts.production} hint="Approved, hard copy in progress" onClick={() => openOrders("in_production")} />
+              <Stat label="Ready to ship" value={counts.ready} hint="Hard copy prepared, waiting for a tracking link" onClick={() => openOrders("final_approval")} />
               <Stat label="Shipped" value={counts.shipped} hint="Tracking link saved" onClick={() => openOrders("shipped")} />
               <Stat label="Delivered" value={counts.delivered} hint="Marked delivered" onClick={() => openOrders("delivered")} />
             </div>
@@ -273,6 +275,7 @@ function ShipmentShell({
                 {(
                   [
                     ["", "All"],
+                    ["in_production", "Sent to frame maker"],
                     ["final_approval", "Ready to ship"],
                     ["shipped", "Shipped"],
                     ["delivered", "Delivered"],
@@ -451,7 +454,7 @@ function ShipmentCard({
               {order.vendor.error ? ` · ${order.vendor.error}` : ""}
             </p>
           ) : null}
-          {order.fulfillment_stage === "final_approval" || order.fulfillment_stage === "shipped" ? (
+          {staffCanSendToVendor(order.fulfillment_stage) ? (
             <button
               type="button"
               disabled={busy}
@@ -467,15 +470,41 @@ function ShipmentCard({
                   return;
                 }
                 if (result.skipped) {
-                  setProblem("The vendor API is turned off. Paste the tracking link below, or ask admin to turn it on in Messages.");
+                  setProblem("The vendor API is turned off. Mark the hard copy ready, or paste the tracking link below, or ask admin to turn the vendor API on in Messages.");
                   return;
                 }
-                setNotice(result.trackingSaved ? "Vendor sent a tracking link. The customer was emailed." : "Vendor accepted the order. Paste the tracking link when you have it.");
+                setNotice(result.trackingSaved ? "Vendor sent a tracking link. The customer was emailed." : "Vendor accepted the order. Mark it ready when the frame is prepared, or paste the tracking link when you have it.");
                 await onChanged();
               }}
             >
               Send to vendor
             </button>
+          ) : null}
+
+          {staffCanMarkReady(order.fulfillment_stage) ? (
+            <div className="space-y-2">
+              <p className="text-xs text-[#6b7280]">The frame maker is preparing the hard copy. Mark it ready when it is prepared for shipment.</p>
+              <button
+                type="button"
+                disabled={busy}
+                className={buttonClass}
+                onClick={async () => {
+                  setBusy(true);
+                  setProblem("");
+                  setNotice("");
+                  const result = await markReadyToShip(order.id);
+                  setBusy(false);
+                  if (!result.ok) {
+                    setProblem(result.error);
+                    return;
+                  }
+                  setNotice("Marked ready to ship. Paste the tracking link when the parcel is on its way.");
+                  await onChanged();
+                }}
+              >
+                Mark ready to ship
+              </button>
+            </div>
           ) : null}
 
           {shipperCanAddTracking(order.fulfillment_stage) ? (

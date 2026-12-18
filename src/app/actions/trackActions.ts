@@ -166,20 +166,25 @@ async function lockApprovedVersion(input: {
   if (!preview) return { ok: false as const, error: "A preview has to be ready before this can be approved." };
 
   const approvedAt = new Date().toISOString();
-  const saved = await saveWorkflow(input.orderId, "artwork_review", {
-    status: "final_approval",
-    approved_update_id: preview.id,
-    approved_at: approvedAt,
-    approved_by: input.actor,
-    needs_decision: false,
-  });
+  let saved = false;
+  try {
+    saved = await saveWorkflow(input.orderId, "artwork_review", {
+      status: "in_production",
+      approved_update_id: preview.id,
+      approved_at: approvedAt,
+      approved_by: input.actor,
+      needs_decision: false,
+    });
+  } catch (error) {
+    return { ok: false as const, error: error instanceof Error ? error.message : "This preview can no longer be approved." };
+  }
   if (!saved) return { ok: false as const, error: "This preview can no longer be approved." };
 
   await insertUpdate({
     order_id: input.orderId,
     kind: "approved",
     image_url: preview.image_url,
-    note: "This picture is locked for shipment.",
+    note: "This picture is locked and sent to the frame maker.",
     created_by: input.actor,
   });
   await recordEvent({
@@ -343,6 +348,6 @@ export async function acceptLatestForShipment(orderId: string, actor: string) {
     orderId,
     phone: String(order.customer_phone || ""),
     actor,
-    detail: "Admin accepted the latest picture after both revision rounds and moved the order to shipment.",
+    detail: "Admin accepted the latest picture after both revision rounds and sent the order to the frame maker.",
   });
 }

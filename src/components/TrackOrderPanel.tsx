@@ -170,12 +170,17 @@ function TrackedOrder({
       {locked && (
         <p className="text-sm font-inter text-[#1a1a1b]">
           This picture is locked
-          {order.approved_at ? ` · ${formatDate(order.approved_at)}` : ""}. It is the one going to shipment.
+          {order.approved_at ? ` · ${formatDate(order.approved_at)}` : ""}.
+          {order.fulfillment_stage === "in_production"
+            ? " It is the one going to the frame maker."
+            : order.fulfillment_stage === "final_approval"
+              ? " It is the one going to shipment."
+              : " It is the locked picture for this order."}
         </p>
       )}
       {order.needs_decision && canDecide && (
         <p className="text-sm font-inter text-gray-600">
-          Both revision rounds are used. You can still approve this picture. If you do not, the team will accept it and move the order to shipment.
+          Both revision rounds are used. You can still approve this picture. If you do not, the team will accept it and send it to the frame maker.
         </p>
       )}
       {latestPreview?.note && order.fulfillment_stage === "artwork_review" && (
