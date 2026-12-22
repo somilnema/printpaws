@@ -19,7 +19,7 @@ function formatDate(value?: string) {
   });
 }
 
-export function TrackOrderPanel({ onClose }: { onClose: () => void }) {
+export function TrackOrderPanel({ onClose, asPage = false }: { onClose?: () => void; asPage?: boolean }) {
   const [phone, setPhone] = useState("");
   const [orders, setOrders] = useState<TrackOrder[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,15 @@ export function TrackOrderPanel({ onClose }: { onClose: () => void }) {
   async function search(nextPhone = phone) {
     setLoading(true);
     setError("");
-    const result = await lookupOrdersByPhone(nextPhone);
+    let result: Awaited<ReturnType<typeof lookupOrdersByPhone>>;
+    try {
+      result = await lookupOrdersByPhone(nextPhone);
+    } catch {
+      setLoading(false);
+      setOrders(null);
+      setError("Order tracking is not available yet. Please try again shortly.");
+      return;
+    }
     setLoading(false);
     if (!result.ok) {
       setOrders(null);
@@ -43,18 +51,18 @@ export function TrackOrderPanel({ onClose }: { onClose: () => void }) {
     await search();
   }
 
-  return (
-    <div className="fixed inset-0 z-[80] flex">
-      <button type="button" aria-label="Close track order" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <aside className="relative ml-0 h-full w-full max-w-md bg-[#fcf8f5] shadow-2xl overflow-y-auto">
-        <div className="sticky top-0 z-10 bg-primary text-white px-5 py-4 flex items-center justify-between">
+  const content = (
+      <>
+        <div className={`${asPage ? "" : "sticky top-0 z-10"} bg-primary text-white px-5 py-4 flex items-center justify-between`}>
           <div>
             <p className="text-[10px] uppercase tracking-[0.3em] text-white/70">Peternity</p>
             <h2 className="text-2xl font-black uppercase tracking-tight">Track order</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-white/15">
-            <X size={20} />
-          </button>
+          {!asPage && onClose ? (
+            <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-white/15">
+              <X size={20} />
+            </button>
+          ) : null}
         </div>
 
         <div className="p-5 space-y-5">
@@ -94,6 +102,22 @@ export function TrackOrderPanel({ onClose }: { onClose: () => void }) {
             />
           ))}
         </div>
+      </>
+  );
+
+  if (asPage) {
+    return (
+      <section className="w-full max-w-md mx-auto bg-[#fcf8f5] rounded-3xl border border-[#f0e4db] overflow-hidden shadow-sm">
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[80] flex">
+      <button type="button" aria-label="Close track order" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <aside className="relative ml-0 h-full w-full max-w-md bg-[#fcf8f5] shadow-2xl overflow-y-auto">
+        {content}
       </aside>
     </div>
   );
