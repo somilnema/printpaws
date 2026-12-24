@@ -107,7 +107,7 @@ export function DeskChooseStep({
         <div className="space-y-2.5 rounded-[12px] bg-[#FAF4EC] px-4 py-3.5">
           {desk.infoTitle ? (
             <p className="flex items-center gap-2 text-[15px] font-semibold leading-tight text-[#2D2D2D]">
-              <Info size={18} className="shrink-0 text-[#A97659]" />
+              <Info size={18} className="shrink-0 text-[#A87B62]" />
               {desk.infoTitle}
             </p>
           ) : null}
@@ -115,7 +115,7 @@ export function DeskChooseStep({
             <ul className="space-y-2">
               {points.map((point, index) => (
                 <li key={index} className="flex items-start gap-2 text-[13px] leading-snug text-[#6B5E53]">
-                  <Check size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#A97659]" />
+                  <Check size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#A87B62]" />
                   <span className="min-w-0 break-words">{point}</span>
                 </li>
               ))}

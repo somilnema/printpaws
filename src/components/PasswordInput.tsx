@@ -19,7 +19,7 @@ export function PasswordInput({ className = "", style, ...props }: PasswordInput
       <button
         type="button"
         onClick={() => setVisible((current) => !current)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A87B62] hover:text-[#8B624D] p-1"
         aria-label={visible ? "Hide password" : "Show password"}
       >
         {visible ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}

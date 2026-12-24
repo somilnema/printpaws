@@ -670,7 +670,7 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
     emailPlaceholder: "you@example.com",
     optionalLabel: "(Optional)",
     reassurance: "You'll receive a preview before printing, with unlimited revisions to get your portrait just right.",
-    reassuranceColor: "#2E7D32",
+    reassuranceColor: "#A87B62",
     addToCartLabel: "Add to Cart",
     showTrust: true,
     photoError: "Please choose a pet photo to continue.",
@@ -1253,7 +1253,7 @@ export const DEFAULT_MINI_DESK_CONTENT: EverydayContent = (() => {
   const content = newProductBase("Desk Portrait");
   // Not part of the pre-launch briefs: cream page, each card's own colour, no rating row or quick review, brown shield.
   Object.assign(content.header, { pageBackground: "#FAF7F2", cardBackground: "", showRating: false, showQuickReview: false });
-  content.step3.reassuranceColor = "#A97659";
+  content.step3.reassuranceColor = "#A87B62";
   for (const id of EXTRA_IDS) content.extras[id] = { ...content.extras[id], visible: false };
   // No unnecessary add-ons: the wooden stand is always included.
   content.cart.showGift = false;

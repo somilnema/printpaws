@@ -92,7 +92,7 @@ export function LandingHero({ photo, video, fallbackPhoto, copy, benefits }: Lan
             <Heart
               aria-hidden
               strokeWidth={2.25}
-              className="ml-1.5 inline-block h-[0.7em] w-[0.7em] -rotate-12 align-baseline text-terracotta"
+              className="ml-1.5 inline-block h-[0.7em] w-[0.7em] -rotate-12 align-baseline text-[#A87B62]"
             />
           </h1>
           {copy.text ? (
@@ -107,7 +107,7 @@ export function LandingHero({ photo, video, fallbackPhoto, copy, benefits }: Lan
             const Icon = BENEFIT_ICONS[icon] || Heart;
             return (
               <li key={`${icon}-${i}`} className="flex items-center gap-2 text-[11px] leading-tight text-cocoa md:justify-center md:text-sm">
-                <Icon aria-hidden size={20} strokeWidth={1.75} className="shrink-0 text-terracotta" />
+                <Icon aria-hidden size={20} strokeWidth={1.75} className="shrink-0 text-[#A87B62]" />
                 <span>{label}</span>
               </li>
             );

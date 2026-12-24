@@ -47,7 +47,7 @@ export function GreetingCardSection({
         }`}
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F9EFE4] text-[#A97659]" aria-hidden>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F9EFE4] text-[#A87B62]" aria-hidden>
             <Mail size={22} strokeWidth={1.75} />
           </span>
           <div className="min-w-0 flex-1">

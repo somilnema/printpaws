@@ -66,7 +66,7 @@ function SlotTile({
             error ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[var(--card-surface,#FFFDF9)] hover:bg-[#FBF5EE]"
           }`}
         >
-          <CloudUpload size={28} strokeWidth={1.5} className="text-[#2D2D2D]" />
+          <CloudUpload size={28} strokeWidth={1.5} className="text-[#A87B62]" />
           <span className="mt-1 text-[15px] font-semibold text-[#2D2D2D]">{copy.uploadTitle}</span>
           {copy.uploadHint ? <span className="text-[13px] text-[#6B5E53]">{copy.uploadHint}</span> : null}
         </label>
@@ -117,13 +117,13 @@ function SlotTile({
               htmlFor={inputId}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#E3D9CF] bg-white px-3 text-[13px] font-medium text-[#2D2D2D] transition-colors hover:bg-[#FAF7F2]"
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={14} className="text-[#A87B62]" />
               {copy.replaceLabel}
             </label>
             <button
               type="button"
               onClick={onRemove}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#F9EFE4] px-3 text-[13px] font-medium text-[#8C5A3F] transition-colors hover:bg-[#F3E3D3]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#F9EFE4] px-3 text-[13px] font-medium text-[#A87B62] transition-colors hover:bg-[#F3E3D3]"
             >
               <Trash2 size={14} />
               {copy.removeLabel}

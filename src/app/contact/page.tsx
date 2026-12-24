@@ -58,7 +58,7 @@ export default function ContactUs() {
 
             <div className="flex items-center gap-4 py-8 border-y border-gray-100">
                <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center flex-shrink-0">
-                  <Clock size={16} className="text-gray-400" />
+                  <Clock size={16} className="text-[#A87B62]" />
                </div>
                <div>
                   <p className="text-xs font-bold uppercase text-[#1a1a1b] italic">Response Time</p>

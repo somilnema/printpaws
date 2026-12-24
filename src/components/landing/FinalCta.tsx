@@ -15,7 +15,7 @@ export function FinalCta({ image, copy }: { image: string; copy: FinalCopy }) {
             <Heart
               aria-hidden
               strokeWidth={2.25}
-              className="ml-1.5 inline-block h-[0.7em] w-[0.7em] -rotate-12 align-baseline text-terracotta"
+              className="ml-1.5 inline-block h-[0.7em] w-[0.7em] -rotate-12 align-baseline text-[#A87B62]"
             />
           </h2>
           {copy.text ? <p className="mt-3 text-sm text-cocoa/75 md:text-base">{copy.text}</p> : null}

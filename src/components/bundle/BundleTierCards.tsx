@@ -20,7 +20,7 @@ function TierArt({ prefix, tier, alt }: { prefix: string; tier: BundleTier; alt:
   const photo = useUploadedMedia(`${prefix}-tier-${tier}`);
   if (photo) return <img src={photo} alt={alt} className="h-full w-full object-cover" />;
   return (
-    <span className="flex h-full w-full items-center justify-center text-[#A97659]" aria-hidden>
+    <span className="flex h-full w-full items-center justify-center text-[#A87B62]" aria-hidden>
       <Gift size={30} strokeWidth={1.5} />
     </span>
   );
@@ -102,7 +102,7 @@ export function BundleTierCards({
                   <span className="flex flex-col gap-1">
                     {card.items.map((item) => (
                       <span key={item} className="flex items-start gap-1.5 text-[12px] leading-snug text-[#2D2D2D] sm:text-[13px]">
-                        <Check size={14} strokeWidth={2.5} className="mt-[3px] shrink-0 text-[#A97659]" aria-hidden />
+                        <Check size={14} strokeWidth={2.5} className="mt-[3px] shrink-0 text-[#A87B62]" aria-hidden />
                         <span className="min-w-0 break-words">{item}</span>
                       </span>
                     ))}

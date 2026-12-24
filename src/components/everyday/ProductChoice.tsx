@@ -31,7 +31,7 @@ function CompositionArt({ composition }: { composition: Composition }) {
   const photo = useUploadedMedia(composition === "solo" ? "you-pet-composition-solo" : "you-pet-composition-family");
   if (photo) return <img src={photo} alt="" className="h-full w-full object-cover" />;
   return (
-    <span className="flex h-full w-full items-center justify-center gap-1 text-[#A97659]">
+    <span className="flex h-full w-full items-center justify-center gap-1 text-[#A87B62]">
       {composition === "solo" ? <User size={26} strokeWidth={1.75} /> : <Users size={28} strokeWidth={1.75} />}
       <PawPrint size={22} strokeWidth={1.75} />
     </span>

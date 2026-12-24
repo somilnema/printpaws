@@ -161,7 +161,7 @@ function BundleConfiguration({ details, compact }: { details: BundleOrderDetails
           <ul className="mt-1 space-y-0.5">
             {items.map((item) => (
               <li key={item.id || item.label} className="flex items-center gap-2">
-                <span aria-hidden className="text-[#A97659]">✓</span>
+                <span aria-hidden className="text-[#A87B62]">✓</span>
                 <span>{item.label || item.id}</span>
                 <span className="rounded-full bg-[#F1E7DC] px-2 py-0.5 text-[11px] font-semibold text-[#6B5E53]">Included</span>
               </li>

@@ -43,7 +43,7 @@ export function Navbar({ homeHref = "/" }: { homeHref?: string } = {}) {
           onClick={() => setTracking(true)}
           className="p-2 -ml-2 hover:bg-gray-50 rounded-full transition-colors"
         >
-          <Menu size={24} className="text-secondary" />
+          <Menu size={24} className="text-[#A87B62]" />
         </button>
 
         <Link href={homeHref} className="flex items-center">
@@ -65,7 +65,7 @@ export function Navbar({ homeHref = "/" }: { homeHref?: string } = {}) {
             onClick={() => window.dispatchEvent(new CustomEvent('toggleCart'))}
             className="relative p-2 hover:bg-gray-50 rounded-full transition-colors group"
           >
-            <ShoppingBag size={24} className="text-secondary group-hover:scale-105 transition-transform" />
+            <ShoppingBag size={24} className="text-[#A87B62] group-hover:scale-105 transition-transform" />
             {cartCount > 0 && (
               <span className="absolute top-1 right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold animate-bounce shadow-sm">
                 {cartCount}

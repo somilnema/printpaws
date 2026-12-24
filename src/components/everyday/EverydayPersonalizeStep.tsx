@@ -409,7 +409,7 @@ export function EverydayPersonalizeStep({
                     onClick={() => setShowInfo((v) => !v)}
                     aria-expanded={showInfo}
                     aria-label={`About ${copy.priorityTitle}`}
-                    className="inline-flex h-6 w-6 items-center justify-center text-[#6B5E53]"
+                    className="inline-flex h-6 w-6 items-center justify-center text-[#A87B62]"
                   >
                     <Info size={16} />
                   </button>

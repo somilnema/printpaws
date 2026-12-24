@@ -115,7 +115,7 @@ export function UnboxingCarousel() {
         {/* Left Arrow Button */}
         <button
           onClick={() => scroll("left")}
-          className="absolute -left-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow-xl border border-gray-100 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 md:flex hidden opacity-0 group-hover:opacity-100 cursor-pointer"
+          className="absolute -left-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/95 hover:bg-white text-[#A87B62] shadow-xl border border-gray-100 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 md:flex hidden opacity-0 group-hover:opacity-100 cursor-pointer"
           aria-label="Scroll Left"
         >
           <ChevronLeft size={24} className="stroke-[2.5]" />
@@ -124,7 +124,7 @@ export function UnboxingCarousel() {
         {/* Right Arrow Button */}
         <button
           onClick={() => scroll("right")}
-          className="absolute -right-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow-xl border border-gray-100 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 md:flex hidden opacity-0 group-hover:opacity-100 cursor-pointer"
+          className="absolute -right-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-white/95 hover:bg-white text-[#A87B62] shadow-xl border border-gray-100 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 md:flex hidden opacity-0 group-hover:opacity-100 cursor-pointer"
           aria-label="Scroll Right"
         >
           <ChevronRight size={24} className="stroke-[2.5]" />

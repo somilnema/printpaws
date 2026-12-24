@@ -9,22 +9,22 @@ import {
 
 const FEATURES = [
   {
-    icon: <Users size={36} className="text-[#1a1a1b]" strokeWidth={1.5} />,
+    icon: <Users size={36} className="text-[#A87B62]" strokeWidth={1.5} />,
     title: "Customer\nSatisfaction",
     description: "We're not happy until you are. Every order comes with our full support"
   },
   {
-    icon: <ShieldCheck size={36} className="text-[#1a1a1b]" strokeWidth={1.5} />,
+    icon: <ShieldCheck size={36} className="text-[#A87B62]" strokeWidth={1.5} />,
     title: "Secure Shopping",
     description: "Safe payments, protected data and peace of mind with every purchase"
   },
   {
-    icon: <Infinity size={48} className="text-[#1a1a1b]" strokeWidth={1.5} />,
+    icon: <Infinity size={48} className="text-[#A87B62]" strokeWidth={1.5} />,
     title: "Unlimited\nRevisions",
     description: "We'll tweak it till it's perfect. No extra charges, no stress"
   },
   {
-    icon: <CheckCircle size={36} className="text-[#1a1a1b]" strokeWidth={1.5} />,
+    icon: <CheckCircle size={36} className="text-[#A87B62]" strokeWidth={1.5} />,
     title: "Quality Assurance",
     description: "Crafted with care using premium materials. Made to last"
   }

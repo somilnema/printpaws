@@ -2255,12 +2255,12 @@ export function ProductInfo({
         <div className={`${everyday && !content.header.reviewsLabel ? "hidden" : "hidden lg:flex"} items-center gap-1.5`}>
           <div className="flex gap-0.5 items-center">
             {[...Array(4)].map((_, i) => (
-              <Star key={i} size={14} className="fill-[#FFB800] text-[#FFB800]" />
+              <Star key={i} size={14} className="fill-[#A87B62] text-[#A87B62]" />
             ))}
             <div className="relative w-3.5 h-3.5 flex-shrink-0">
-              <Star size={14} className="text-[#FFB800] opacity-30" />
+              <Star size={14} className="text-[#A87B62] opacity-30" />
               <div className="absolute top-0 left-0 w-1/2 h-full overflow-hidden">
-                <Star size={14} className="fill-[#FFB800] text-[#FFB800]" />
+                <Star size={14} className="fill-[#A87B62] text-[#A87B62]" />
               </div>
             </div>
           </div>
@@ -2360,7 +2360,7 @@ export function ProductInfo({
         />
 
         <div className="flex items-start gap-3 px-2">
-          <Package size={18} className="text-[#A87B62] opacity-70 mt-0.5" />
+          <Package size={18} className="text-[#A87B62] mt-0.5" />
           <p className="text-[12px] text-gray-500 font-medium leading-tight">
             You&apos;ll receive your design preview first. Once approved, we print, pack & ship! ✅
           </p>
@@ -2537,9 +2537,9 @@ export function ProductInfo({
                     <button
                       type="button"
                       onClick={() => setShowStylePreview(true)}
-                      className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-[#1a1a1b] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1a1a1b] transition-colors hover:bg-[#1a1a1b] hover:text-white"
+                      className="group flex flex-shrink-0 items-center gap-1.5 rounded-full border border-[#1a1a1b] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1a1a1b] transition-colors hover:bg-[#1a1a1b] hover:text-white"
                     >
-                      <Eye size={13} strokeWidth={2.5} />
+                      <Eye size={13} strokeWidth={2.5} className="text-[#A87B62] group-hover:text-white" />
                       Preview
                     </button>
                   </div>
@@ -2818,7 +2818,7 @@ export function ProductInfo({
               <>
               <div className="flex justify-between items-center mb-2">
                 <button type="button" onClick={prevStep} className="flex items-center gap-1 text-xs font-bold text-gray-400 hover:text-black transition-colors uppercase">
-                  <ArrowLeft size={14} /> Back
+                  <ArrowLeft size={14} className="text-[#A87B62]" /> Back
                 </button>
                 <label className="block text-base font-medium text-[#1a1a1b]">
                   Customize Your Portrait
@@ -2918,7 +2918,7 @@ export function ProductInfo({
                           >
                             {selectedBg === bg.name && (
                               <div className="absolute inset-0 flex items-center justify-center bg-black/5">
-                                <Check size={20} className={bg.name === "Black" ? "text-white" : "text-[#1a1a1b]"} strokeWidth={3} />
+                                <Check size={20} className={bg.name === "Black" ? "text-white" : "text-[#A87B62]"} strokeWidth={3} />
                               </div>
                             )}
                           </button>
@@ -3056,7 +3056,7 @@ export function ProductInfo({
                         htmlFor="pet-photo-upload"
                         className="w-full flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-gray-50 text-[#1a1a1b] border-[1.5px] border-gray-200 rounded-lg font-bold transition-all shadow-sm group cursor-pointer text-sm"
                       >
-                        <Upload size={18} className="group-hover:scale-110 transition-transform" />
+                        <Upload size={18} className="text-[#A87B62] group-hover:scale-110 transition-transform" />
                         {selectedFile ? selectedFile.name.substring(0, 20) + "..." : "CHOOSE IMAGE"}
                       </label>
                     </div>
@@ -3247,7 +3247,7 @@ export function ProductInfo({
               <>
               <div className="flex justify-between items-center mb-2">
                 <button type="button" onClick={prevStep} className="flex items-center gap-1 text-xs font-bold text-gray-400 hover:text-black transition-colors uppercase">
-                  <ArrowLeft size={14} /> Back
+                  <ArrowLeft size={14} className="text-[#A87B62]" /> Back
                 </button>
                 <label className="block text-base font-medium text-[#1a1a1b]">
                   Customer Details
@@ -3733,7 +3733,7 @@ export function ProductInfo({
                           </span>
                         </div>
                         <div className="flex items-center gap-3 rounded-[10px] border-2 border-[#EBD6C8] bg-white p-3.5">
-                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[8px] bg-[#F9EFE4] text-[#A97659]">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[8px] bg-[#F9EFE4] text-[#A87B62]">
                             <Gift size={22} />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -3765,7 +3765,7 @@ export function ProductInfo({
                       </label>
                       <div className="flex gap-2">
                         <div className="relative flex-1">
-                          <Tag size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                          <Tag size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A87B62]" />
                           <input
                             type="text"
                             value={couponInput}
@@ -4393,10 +4393,10 @@ function Accordion({ label, icon, children, isOpenDefault = false }: any) {
         className="w-full flex items-center justify-between py-5 text-left group"
       >
         <div className="flex items-center gap-4">
-          <span className="text-gray-400 group-hover:text-primary transition-colors">{icon}</span>
+          <span className="text-[#A87B62]">{icon}</span>
           <span className="font-bold text-[#1a1a1b] uppercase text-sm tracking-tight">{label}</span>
         </div>
-        <ChevronDown size={18} className={`text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown size={18} className={`text-[#A87B62] transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
       {isOpen && <div className="pb-6 animate-in fade-in slide-in-from-top-2 duration-300">{children}</div>}
     </div>

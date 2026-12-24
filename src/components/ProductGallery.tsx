@@ -340,7 +340,7 @@ export function ProductGallery({
                   />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/25">
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow">
-                      <Play size={14} className="ml-0.5 fill-[#1a1a1b] text-[#1a1a1b]" />
+                      <Play size={14} className="ml-0.5 fill-[#A87B62] text-[#A87B62]" />
                     </span>
                   </span>
                 </>

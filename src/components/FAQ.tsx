@@ -62,7 +62,7 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
         </span>
         <ChevronDown 
           size={24} 
-          className={`text-gray-400 transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} 
+          className={`text-[#A87B62] transition-transform flex-shrink-0 ${isOpen ? "rotate-180" : ""}`} 
         />
       </button>
       <div 

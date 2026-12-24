@@ -63,7 +63,7 @@ export function MethodCards({
               }`}
             >
               <CornerMark selected={selected} size={18} className="absolute right-1 top-1 sm:right-1.5 sm:top-1.5" />
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F9EFE4] text-[#A97659] sm:h-9 sm:w-9">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F9EFE4] text-[#A87B62] sm:h-9 sm:w-9">
                 <Icon size={18} strokeWidth={1.75} className="sm:h-5 sm:w-5" />
               </span>
               <span className="text-[12px] font-semibold leading-tight text-[#2D2D2D] sm:text-[13px]">{copy.title}</span>
@@ -147,7 +147,7 @@ function SlotBox({
             error ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[var(--card-surface,#FFFDF9)] hover:bg-[#FBF5EE]"
           }`}
         >
-          <CloudUpload size={28} strokeWidth={1.5} className="text-[#2D2D2D]" />
+          <CloudUpload size={28} strokeWidth={1.5} className="text-[#A87B62]" />
           <span className="mt-1 text-[15px] font-semibold text-[#2D2D2D]">{copy.uploadTitle}</span>
           <span className="text-[13px] text-[#6B5E53]">{copy.uploadHint}</span>
         </label>
@@ -185,13 +185,13 @@ function SlotBox({
               htmlFor={inputId}
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#E3D9CF] bg-white px-3 text-[13px] font-medium text-[#2D2D2D] transition-colors hover:bg-[#FAF7F2]"
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={14} className="text-[#A87B62]" />
               {copy.replaceLabel}
             </label>
             <button
               type="button"
               onClick={onRemove}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#F9EFE4] px-3 text-[13px] font-medium text-[#8C5A3F] transition-colors hover:bg-[#F3E3D3]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[#F9EFE4] px-3 text-[13px] font-medium text-[#A87B62] transition-colors hover:bg-[#F3E3D3]"
             >
               <Trash2 size={14} />
               {copy.removeLabel}
@@ -350,7 +350,7 @@ export function SlotUploadsSection({
               />
               <label
                 htmlFor={`flow-photo-${nextRef}`}
-                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#C9B9A8] bg-white px-3 text-[14px] font-medium text-[#A97659] transition-colors hover:bg-[#FFFDF9]"
+                className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#C9B9A8] bg-white px-3 text-[14px] font-medium text-[#A87B62] transition-colors hover:bg-[#FFFDF9]"
               >
                 <Plus size={18} />
                 {flow.referenceAddLabel}

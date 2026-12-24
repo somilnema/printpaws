@@ -87,7 +87,7 @@ export function InstagramFeed() {
               {/* Mute and Caption Overlays */}
               <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-all duration-300 flex flex-col justify-between p-4">
                 <div className="flex justify-end">
-                  <button className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center text-gray-800 shadow-md transform transition-transform group-hover:scale-110">
+                  <button className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center text-[#A87B62] shadow-md transform transition-transform group-hover:scale-110">
                     {isMuted1 ? <VolumeX size={14} /> : <Volume2 size={14} className="animate-pulse" />}
                   </button>
                 </div>
@@ -119,7 +119,7 @@ export function InstagramFeed() {
               {/* Mute and Caption Overlays */}
               <div className="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition-all duration-300 flex flex-col justify-between p-4">
                 <div className="flex justify-end">
-                  <button className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center text-gray-800 shadow-md transform transition-transform group-hover:scale-110">
+                  <button className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center text-[#A87B62] shadow-md transform transition-transform group-hover:scale-110">
                     {isMuted2 ? <VolumeX size={14} /> : <Volume2 size={14} className="animate-pulse" />}
                   </button>
                 </div>

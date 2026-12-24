@@ -30,7 +30,7 @@ function StaffBadge() {
             <Link
               key={href}
               href={href}
-              className="flex w-16 flex-col items-center gap-1 rounded-sm px-2 py-2 text-[#1a1a1b] hover:bg-[#f3f4f6]"
+              className="flex w-16 flex-col items-center gap-1 rounded-sm px-2 py-2 text-[#A87B62] hover:bg-[#f3f4f6]"
             >
               <Icon size={18} />
               <span className="text-[10px] font-semibold">{label}</span>

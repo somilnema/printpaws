@@ -47,8 +47,8 @@ export function HowItWorks() {
             <div className="space-y-10">
               {STEPS.map((step, index) => (
                 <div key={index} className="flex gap-5 md:gap-6 items-start">
-                  <div className="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-gray-800 flex items-center justify-center mt-1">
-                    <Check className="w-5 h-5 md:w-6 md:h-6 text-gray-800 stroke-[3]" />
+                  <div className="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full border-2 border-[#A87B62] flex items-center justify-center mt-1">
+                    <Check className="w-5 h-5 md:w-6 md:h-6 text-[#A87B62] stroke-[3]" />
                   </div>
                   <div className="flex-1">
                     <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-1 lg:mb-2 font-playfair uppercase tracking-tight">

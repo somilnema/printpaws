@@ -60,7 +60,7 @@ export function Comparison() {
                           {row.others ? (
                             <Check className="text-primary/60" size={20} strokeWidth={3} />
                           ) : (
-                            <X className="text-gray-300" size={20} strokeWidth={3} />
+                            <X className="text-[#A87B62]" size={20} strokeWidth={3} />
                           )}
                         </div>
                       </td>

@@ -68,7 +68,7 @@ function DetailField({
           error ? "border-red-400 bg-red-50/40" : "border-[#EBD6C8]"
         }`}
       >
-        <span className="shrink-0 text-[#A97659]">{icon}</span>
+        <span className="shrink-0 text-[#A87B62]">{icon}</span>
         <div className="min-w-0 flex-1 py-1.5">
           <label htmlFor={id} className="block text-[13px] font-medium leading-tight text-[#6B5E53]">
             {label}
@@ -123,14 +123,14 @@ export function EverydayUploadStep({
         onClick={showPhotoGuide}
         className="flex min-h-[72px] w-full items-center gap-3 rounded-[10px] bg-[var(--card-surface,#F9EFE4)] px-4 py-3 text-left transition-colors hover:bg-[#F4E6D8]"
       >
-        <ImageIcon size={24} strokeWidth={1.75} className="shrink-0 text-[#A97659]" />
+        <ImageIcon size={24} strokeWidth={1.75} className="shrink-0 text-[#A87B62]" />
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-semibold leading-tight text-[#A97659]">{copy.guideTitle}</span>
           {copy.guideDescription ? (
             <span className="mt-0.5 block text-[14px] leading-snug text-[#6B5E53]">{copy.guideDescription}</span>
           ) : null}
         </span>
-        <ChevronRight size={20} className="shrink-0 text-[#6B5E53]" />
+        <ChevronRight size={20} className="shrink-0 text-[#A87B62]" />
       </button>
 
       {afterGuide}
@@ -155,7 +155,7 @@ export function EverydayUploadStep({
             fieldErrors.photo ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[var(--card-surface,#FFFDF9)] hover:bg-[#FBF5EE]"
           }`}
         >
-          <CloudUpload size={32} strokeWidth={1.5} className="text-[#2D2D2D]" />
+          <CloudUpload size={32} strokeWidth={1.5} className="text-[#A87B62]" />
           <span className="mt-1 text-[16px] font-semibold text-[#2D2D2D]">{copy.uploadTitle}</span>
           <span className="text-[14px] text-[#6B5E53]">{fill(copy.uploadHint, { max: copy.uploadMaxMb })}</span>
         </label>
@@ -191,7 +191,7 @@ export function EverydayUploadStep({
               <button
                 type="button"
                 onClick={onRemovePhoto}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-[#F9EFE4] px-3 text-[14px] font-medium text-[#8C5A3F] transition-colors hover:bg-[#F3E3D3]"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-[#F9EFE4] px-3 text-[14px] font-medium text-[#A87B62] transition-colors hover:bg-[#F3E3D3]"
               >
                 <Trash2 size={16} />
                 {copy.removeLabel}

@@ -88,7 +88,7 @@ export function PortraitStyleInfographic({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#1a1a1b] shadow-md hover:bg-white"
+              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#A87B62] shadow-md hover:bg-white"
             >
               <X size={16} strokeWidth={2.5} />
             </button>

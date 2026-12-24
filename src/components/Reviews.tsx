@@ -37,12 +37,12 @@ export function Reviews({ copy, mediaPrefix }: { copy?: EverydayContent["reviews
           <div className="flex items-center gap-3">
             <div className="flex gap-1 items-center">
               {[...Array(4)].map((_, i) => (
-                <Star key={i} size={20} className="fill-[#d8b49e] text-[#d8b49e]" />
+                <Star key={i} size={20} className="fill-[#A87B62] text-[#A87B62]" />
               ))}
               <div className="relative w-5 h-5 flex-shrink-0">
-                <Star size={20} className="text-[#d8b49e] opacity-35" />
+                <Star size={20} className="text-[#A87B62] opacity-35" />
                 <div className="absolute top-0 left-0 w-1/2 h-full overflow-hidden">
-                  <Star size={20} className="fill-[#d8b49e] text-[#d8b49e]" />
+                  <Star size={20} className="fill-[#A87B62] text-[#A87B62]" />
                 </div>
               </div>
             </div>
@@ -96,7 +96,7 @@ export function Reviews({ copy, mediaPrefix }: { copy?: EverydayContent["reviews
                     <span className="font-bold text-xs md:text-sm text-[#1a1a1b] leading-tight">{review.name}</span>
                     {review.verified && (
                       <span className="inline-flex items-center gap-0.5 md:gap-1 text-[8px] md:text-[10px] font-bold text-gray-500">
-                        <span className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full bg-black text-white flex items-center justify-center scale-75 origin-left">
+                        <span className="w-3 h-3 md:w-3.5 md:h-3.5 rounded-full bg-[#A87B62] text-white flex items-center justify-center scale-75 origin-left">
                           <Check size={8} strokeWidth={4} />
                         </span>
                         {copy ? copy.verifiedLabel : "Verified"}
@@ -111,7 +111,7 @@ export function Reviews({ copy, mediaPrefix }: { copy?: EverydayContent["reviews
                 {/* Stars Rating */}
                 <div className="flex gap-0.5 mb-2 md:mb-3">
                   {[...Array(review.rating)].map((_, j) => (
-                    <Star key={j} size={10} className="fill-[#d8b49e] text-[#d8b49e] md:scale-125 origin-left" />
+                    <Star key={j} size={10} className="fill-[#A87B62] text-[#A87B62] md:scale-125 origin-left" />
                   ))}
                 </div>
 

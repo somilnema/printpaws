@@ -60,7 +60,7 @@ function CardBody({ card, comingSoon }: { card: PortraitCard; comingSoon: string
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <PawPrint aria-hidden size={40} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-terracotta/30" />
+          <PawPrint aria-hidden size={40} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[#A87B62]/30" />
         )}
       </div>
       <div className="flex flex-1 flex-col p-3 md:p-5">

@@ -43,7 +43,7 @@ export function ReviewCarousel({ reviews, copy }: { reviews: ReviewCard[]; copy:
                   <p className="text-[13px] font-semibold text-cocoa">{review.name}</p>
                   {review.verified && copy.verifiedLabel && (
                     <p className="mt-0.5 flex items-center gap-1 text-[11px] text-cocoa/70">
-                      <BadgeCheck aria-hidden size={12} className="text-terracotta" />
+                      <BadgeCheck aria-hidden size={12} className="text-[#A87B62]" />
                       {copy.verifiedLabel}
                     </p>
                   )}

@@ -199,7 +199,7 @@ export function StandardChooseStep({
                       selected && selectable ? "border-[#A97659]" : "border-[#DBD6D2]"
                     }`}
                   >
-                    <Eye size={16} strokeWidth={1.75} className="sm:h-[18px] sm:w-[18px]" />
+                    <Eye size={16} strokeWidth={1.75} className="text-[#A87B62] sm:h-[18px] sm:w-[18px]" />
                     Preview
                   </button>
                 </div>
@@ -288,7 +288,7 @@ export function StandardChooseStep({
                       humanPetImage ? (
                         <img src={humanPetImage} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center gap-0.5 text-[#A97659]">
+                        <span className="flex h-full w-full items-center justify-center gap-0.5 text-[#A87B62]">
                           <User size={14} strokeWidth={2.25} className="sm:h-4 sm:w-4" />
                           <PawPrint size={12} strokeWidth={2.25} className="sm:h-3.5 sm:w-3.5" />
                         </span>

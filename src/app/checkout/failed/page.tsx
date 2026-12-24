@@ -114,7 +114,7 @@ function FailedContent() {
              href="/contact" 
              className="text-xs font-bold text-gray-400 hover:text-black uppercase tracking-wider transition-colors flex items-center gap-1.5"
            >
-             <HelpCircle size={14} /> Need Help? Contact Support
+             <HelpCircle size={14} className="text-[#A87B62]" /> Need Help? Contact Support
            </a>
         </motion.div>
       </div>

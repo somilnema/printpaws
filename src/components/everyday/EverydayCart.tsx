@@ -153,7 +153,7 @@ export type EverydayCartProps = {
 function Detail({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex min-w-0 items-start gap-2.5">
-      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#A97659]">{icon}</span>
+      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#A87B62]">{icon}</span>
       <p className="min-w-0">
         <span className="block text-[12px] leading-tight text-[#6B5E53]">{label}</span>
         <span className="mt-0.5 block break-words text-[13px] font-semibold leading-tight text-[#2D2D2D]">{value}</span>
@@ -236,7 +236,7 @@ export function EverydayCart(props: EverydayCartProps) {
 
         {!props.hasItem ? (
           <div className="flex flex-col items-center justify-center space-y-5 px-4 py-16 text-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#F1E7DC] text-[#A97659]">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#F1E7DC] text-[#A87B62]">
               <ShoppingBag size={34} />
             </div>
             <div className="space-y-2">
@@ -353,7 +353,7 @@ export function EverydayCart(props: EverydayCartProps) {
                     type="button"
                     onClick={() => props.onQty(Math.max(1, props.qty - 1))}
                     aria-label="Decrease quantity"
-                    className="flex h-full w-9 items-center justify-center text-[#2D2D2D] transition-colors hover:bg-[#FAF7F2]"
+                    className="flex h-full w-9 items-center justify-center text-[#A87B62] transition-colors hover:bg-[#FAF7F2]"
                   >
                     <Minus size={14} />
                   </button>
@@ -364,7 +364,7 @@ export function EverydayCart(props: EverydayCartProps) {
                     type="button"
                     onClick={() => props.onQty(Math.min(99, props.qty + 1))}
                     aria-label="Increase quantity"
-                    className="flex h-full w-9 items-center justify-center text-[#2D2D2D] transition-colors hover:bg-[#FAF7F2]"
+                    className="flex h-full w-9 items-center justify-center text-[#A87B62] transition-colors hover:bg-[#FAF7F2]"
                   >
                     <Plus size={14} />
                   </button>
@@ -372,7 +372,7 @@ export function EverydayCart(props: EverydayCartProps) {
                 <button
                   type="button"
                   onClick={props.onRemove}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-[#A97659] transition-colors hover:text-red-600"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-[#A87B62] transition-colors hover:text-red-600"
                 >
                   <Trash2 size={16} />
                   {copy.removeLabel}
@@ -434,7 +434,7 @@ export function EverydayCart(props: EverydayCartProps) {
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-[#F9EFE4] text-[#A97659]">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-[#F9EFE4] text-[#A87B62]">
                     {giftPhoto ? (
                        
                       <img src={giftPhoto} alt="" className="h-full w-full object-cover" />
@@ -463,7 +463,7 @@ export function EverydayCart(props: EverydayCartProps) {
               </label>
               <div className="flex gap-2">
                 <div className="relative min-w-0 flex-1">
-                  <Tag size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9B8B7D]" />
+                  <Tag size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A87B62]" />
                   <input
                     id="everyday-coupon"
                     type="text"

@@ -201,7 +201,7 @@ export function TrustStrip({ items }: { items: TrustItem[] }) {
         const Icon = TRUST_ICON[item.icon] || Heart;
         return (
           <div key={`${item.icon}-${index}`} className="flex flex-col items-center gap-1.5 px-1.5 text-center sm:gap-2 sm:px-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E2D3] text-[#A97659] sm:h-10 sm:w-10">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E2D3] text-[#A87B62] sm:h-10 sm:w-10">
               <Icon size={20} strokeWidth={1.75} className="sm:h-[22px] sm:w-[22px]" />
             </span>
             <span className="text-[11px] font-medium leading-[1.3] text-[#6B5E53] sm:text-[13px]">{item.label}</span>
@@ -260,7 +260,7 @@ export function EverydayProgress({
           onClick={onBack}
           className="-ml-1 flex min-h-[44px] items-center gap-1.5 px-1 text-[14px] text-[#8B7B6B] transition-colors hover:text-[#2D2D2D]"
         >
-          <ArrowLeft size={16} /> {content.header.backLabel}
+          <ArrowLeft size={16} className="text-[#A87B62]" /> {content.header.backLabel}
         </button>
         <span className="truncate text-[14px] font-semibold text-[#2D2D2D]">{content.header.productName}</span>
       </div>

@@ -176,7 +176,7 @@ export function EverydayChooseStep({
                       selected && selectable ? "border-[#A97659]" : "border-[#DBD6D2]"
                     }`}
                   >
-                    <Eye size={16} strokeWidth={1.75} className="sm:h-[18px] sm:w-[18px]" />
+                    <Eye size={16} strokeWidth={1.75} className="text-[#A87B62] sm:h-[18px] sm:w-[18px]" />
                     {copy.previewLabel}
                   </button>
                 </div>

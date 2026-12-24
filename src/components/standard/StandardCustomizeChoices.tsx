@@ -80,7 +80,7 @@ export function StandardBackgroundPicker({
                 backgroundPosition: "center",
               }}
             >
-              {on ? <Check size={18} className={bg.name === "Black" ? "text-white" : "text-[#2D2D2D]"} strokeWidth={3} /> : null}
+              {on ? <Check size={18} className={bg.name === "Black" ? "text-white" : "text-[#A87B62]"} strokeWidth={3} /> : null}
             </button>
             <span className="w-full text-center text-[9px] font-bold uppercase leading-tight tracking-wide text-[#6B5E53]">
               {bg.label || bg.name}
