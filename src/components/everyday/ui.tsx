@@ -73,10 +73,14 @@ export function CornerMark({ selected, size = 24, className = "" }: { selected: 
   );
 }
 
+/** Heading at the top of a step. Leave both texts empty in the admin and the step starts with its first section. */
 export function StepIntro({ title, description }: { title: string; description: string }) {
+  if (!title.trim() && !description.trim()) return null;
   return (
     <div className="space-y-1.5 sm:space-y-2">
-      <h2 className="font-inter! text-[20px] font-bold! leading-[1.2] text-[#2D2D2D] sm:text-[24px]">{title}</h2>
+      {title.trim() ? (
+        <h2 className="font-inter! text-[20px] font-bold! leading-[1.2] text-[#2D2D2D] sm:text-[24px]">{title}</h2>
+      ) : null}
       {description ? <p className="text-[13px] leading-[1.5] text-[#6B5E53] sm:text-[14px] sm:leading-[1.55]">{description}</p> : null}
     </div>
   );
@@ -91,10 +95,14 @@ export function SectionHeading({ children, aside }: { children: ReactNode; aside
   );
 }
 
+// Card backgrounds read --card-surface, which the product page sets from "Card colour" in the admin
+// (header.cardBackground). Where it is not set (Desk Portrait, other pages) each card keeps its own colour,
+// written as the fallback: bg-[var(--card-surface,#FEFAF6)].
+
 /** Shared mobile-first classes for the tall framed/canvas style cards. */
 export const styleGridClass = "grid grid-cols-2 gap-2 sm:gap-3";
 export const styleCardShellClass =
-  "relative flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-[#FEFAF6] transition-all sm:rounded-[14px]";
+  "relative flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-[var(--card-surface,#FEFAF6)] transition-all sm:rounded-[14px]";
 export const styleCardImageClass =
   "relative block aspect-[3/4] w-full overflow-hidden rounded-[8px] bg-[#F1E7DC] sm:aspect-[2/3] sm:rounded-[10px]";
 export const styleCardTitleClass = "text-[13px] font-semibold leading-tight text-[#2D2D2D] sm:text-[16px]";
@@ -105,7 +113,7 @@ export const stylePreviewClass =
 /** Compact option tiles (size / pets / counts). */
 export const optionGridGapClass = "gap-2 sm:gap-3";
 export const optionTileClass =
-  "relative flex min-h-[96px] min-w-0 flex-col items-center justify-center rounded-[10px] bg-white px-1.5 pb-2.5 pt-3 text-center transition-all disabled:cursor-not-allowed sm:min-h-[120px] sm:px-2 sm:pb-3 sm:pt-4";
+  "relative flex min-h-[96px] min-w-0 flex-col items-center justify-center rounded-[10px] bg-[var(--card-surface,#FFFFFF)] px-1.5 pb-2.5 pt-3 text-center transition-all disabled:cursor-not-allowed sm:min-h-[120px] sm:px-2 sm:pb-3 sm:pt-4";
 export const optionLabelClass = "text-[12px] font-semibold leading-tight text-[#2D2D2D] sm:text-[15px]";
 export const optionPriceClass = "mt-0.5 text-[13px] font-bold leading-tight text-gray-500 sm:mt-1 sm:text-[16px]";
 
@@ -186,7 +194,7 @@ export function TrustStrip({ items }: { items: TrustItem[] }) {
   if (!shown.length) return null;
   return (
     <div
-      className="grid divide-x divide-[#E8D6C8] rounded-[12px] bg-[#F5EEE6] py-4"
+      className="grid divide-x divide-[#E8D6C8] rounded-[12px] bg-[var(--card-surface,#F5EEE6)] py-4"
       style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
     >
       {shown.map((item, index) => {

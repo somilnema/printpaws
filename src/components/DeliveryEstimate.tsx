@@ -40,7 +40,8 @@ function formatDay(daysFromToday: number) {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-export function DeliveryEstimate({ copy = DEFAULT_COPY }: { copy?: DeliveryCopy } = {}) {
+/** `plain`: the page's flat card colour (--card-surface) in place of the soft gradient. */
+export function DeliveryEstimate({ copy = DEFAULT_COPY, plain = false }: { copy?: DeliveryCopy; plain?: boolean } = {}) {
   const [pin, setPin] = useState("");
   const [status, setStatus] = useState<Status>("idle");
 
@@ -59,7 +60,11 @@ export function DeliveryEstimate({ copy = DEFAULT_COPY }: { copy?: DeliveryCopy 
   }, [pin]);
 
   return (
-    <div className="relative mt-4 overflow-hidden rounded-2xl border-[1.5px] border-[#A87B62]/40 bg-gradient-to-br from-[#fdf6f0] via-[#fcf8f5] to-[#f6ebe2] p-4 shadow-[0_6px_20px_-8px_rgba(168,123,98,0.45)]">
+    <div
+      className={`relative mt-4 overflow-hidden rounded-2xl border-[1.5px] border-[#A87B62]/40 ${
+        plain ? "bg-[var(--card-surface,#FCFAF9)]" : "bg-gradient-to-br from-[#fdf6f0] via-[#fcf8f5] to-[#f6ebe2]"
+      } p-4 shadow-[0_6px_20px_-8px_rgba(168,123,98,0.45)]`}
+    >
       <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#A87B62]/10" />
 
       <div className="relative flex items-center gap-3">

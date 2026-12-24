@@ -32,13 +32,13 @@ const FAQ_DATA = [
 
 export function FAQ() {
   return (
-    <section id="faq" className="py-12 md:py-20 bg-[#F9F9F9]">
+    <section id="faq" className="py-12 md:py-20 bg-[var(--page-surface,#F9F9F9)]">
       <div className="container mx-auto px-6 max-w-4xl">
         <h2 className="text-3xl md:text-4xl font-black text-[#1a1a1b] font-playfair text-center mb-10 uppercase">
           Questions Pet Parents Usually Have
         </h2>
 
-        <div className="bg-white rounded-[1.5rem] lg:rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden px-6 md:px-10 py-2">
+        <div className="bg-[var(--card-surface,#ffffff)] rounded-[1.5rem] lg:rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden px-6 md:px-10 py-2">
           {FAQ_DATA.map((item, idx) => (
             <FAQItem key={idx} question={item.question} answer={item.answer} />
           ))}

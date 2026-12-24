@@ -56,8 +56,10 @@ export function MethodCards({
               role="radio"
               aria-checked={selected}
               onClick={() => onMethod(id)}
-              className={`relative flex min-h-[96px] flex-col items-center gap-1 rounded-[10px] bg-white px-1.5 pb-2.5 pt-3 text-center transition-all sm:min-h-[120px] sm:gap-1.5 sm:px-2 sm:pb-3 sm:pt-4 ${
-                selected ? "border border-[#A97659] bg-[#FEFAF6] shadow-[0_0_0_1px_#A97659]" : "border border-[#E8D6C8] hover:border-[#C9B9A8]"
+              className={`relative flex min-h-[96px] flex-col items-center gap-1 rounded-[10px] px-1.5 pb-2.5 pt-3 text-center transition-all sm:min-h-[120px] sm:gap-1.5 sm:px-2 sm:pb-3 sm:pt-4 ${
+                selected
+                  ? "border border-[#A97659] bg-[var(--card-surface,#FEFAF6)] shadow-[0_0_0_1px_#A97659]"
+                  : "border border-[#E8D6C8] bg-[var(--card-surface,#FFFFFF)] hover:border-[#C9B9A8]"
               }`}
             >
               <CornerMark selected={selected} size={18} className="absolute right-1 top-1 sm:right-1.5 sm:top-1.5" />
@@ -142,7 +144,7 @@ function SlotBox({
         <label
           htmlFor={inputId}
           className={`flex min-h-[104px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[12px] border-2 border-dashed px-4 py-4 text-center transition-colors ${
-            error ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[#FFFDF9] hover:bg-[#FBF5EE]"
+            error ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[var(--card-surface,#FFFDF9)] hover:bg-[#FBF5EE]"
           }`}
         >
           <CloudUpload size={28} strokeWidth={1.5} className="text-[#2D2D2D]" />
@@ -150,7 +152,7 @@ function SlotBox({
           <span className="text-[13px] text-[#6B5E53]">{copy.uploadHint}</span>
         </label>
       ) : (
-        <div className="space-y-2 rounded-[12px] border border-[#EBD6C8] bg-white p-3">
+        <div className="space-y-2 rounded-[12px] border border-[#EBD6C8] bg-[var(--card-surface,#FFFFFF)] p-3">
           <div className="flex items-center gap-3">
             <div className="relative shrink-0">
               <PreviewImage
@@ -273,7 +275,7 @@ export function SlotUploadsSection({
       ))}
 
       {showConfirm ? (
-        <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[10px] bg-[#FAF4EC] px-3.5 py-3">
+        <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[10px] bg-[var(--card-surface,#FAF4EC)] px-3.5 py-3">
           <input
             type="checkbox"
             checked={confirmGroup}
@@ -288,7 +290,7 @@ export function SlotUploadsSection({
       ) : null}
 
       {refs.length > 0 ? (
-        <div className="space-y-3 rounded-[12px] bg-[#FAF4EC] p-3.5">
+        <div className="space-y-3 rounded-[12px] bg-[var(--card-surface,#FAF4EC)] p-3.5">
           <div>
             <p className="text-[15px] font-semibold leading-tight text-[#2D2D2D]">
               {flow.referencesHeading}

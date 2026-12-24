@@ -51,9 +51,9 @@ type Props = {
   footer?: ReactNode;
   /** Media slot prefix for the style card photos ("multi-pet", "you-pet"). Everyday when omitted. */
   mediaPrefix?: string;
-  /** Section shown above the style cards (You & Your Pet composition). */
+  /** Section shown above the style cards (Gift Bundle tiers). */
   beforeStyle?: ReactNode;
-  /** Section shown between the style cards and the sizes (Multi-Pet pet count). */
+  /** Section shown between the style cards and the sizes (Multi-Pet pet count, You & Your Pet composition). */
   afterStyle?: ReactNode;
   /** False hides a size, e.g. one Multi-Pet keeps off sale for this many pets. */
   isSizeOffered?: (size: string) => boolean;

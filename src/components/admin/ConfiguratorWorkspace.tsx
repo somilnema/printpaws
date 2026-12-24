@@ -9,7 +9,7 @@ import { ConfiguratorPanel } from "@/components/admin/ConfiguratorPanel";
 import { sectionTabClass } from "@/components/admin/DeskSwitch";
 import { MediaPanel, type MediaChecklist } from "@/components/admin/MediaPanel";
 import { DeskLogo, ghostButtonClass } from "@/components/admin/ui";
-import { backgroundTileSlot } from "@/lib/backgrounds";
+import { backgroundTileSlot, sharesEverydayTiles } from "@/lib/backgrounds";
 import {
   CONFIGURATOR_MEDIA,
   CONFIGURATOR_NAMES,
@@ -61,7 +61,7 @@ function photoChecklist(product: ConfiguratorProduct, content: EverydayContent):
       },
       {
         title: "Step 2 background tiles on show",
-        note: "A tile without its own photo shows the plain background colour.",
+        note: "A tile without its own photo shows the plain background colour (Limited Edition: the Everyday tile photo).",
         items: content.backgrounds
           .filter((bg) => bg.visible && (limitedOn || !bg.limited))
           .map((bg) => ({ slotId: backgroundTileSlot(bg.id, prefix), label: bg.label })),
@@ -77,13 +77,15 @@ function photoChecklist(product: ConfiguratorProduct, content: EverydayContent):
       },
     ];
   }
-  // Limited Edition tiles only show on Multi-Pet / You & Your Pet once switched on (Product options).
+  // Limited Edition tiles show on Multi-Pet / You & Your Pet while switched on (Product options).
   const limitedOn = !content.flow || content.flow.showLimited;
   const tiles = content.backgrounds.filter((bg) => bg.visible && (limitedOn || !bg.limited));
   const lists: MediaChecklist[] = [
     {
       title: "Step 2 background tiles on show",
-      note: "A tile without its own photo shows the plain background colour (Limited Edition: its pattern).",
+      note: `A tile without its own photo shows the plain background colour (Limited Edition: ${
+        sharesEverydayTiles(prefix) ? "the Everyday tile photo" : "its pattern"
+      }).`,
       items: tiles.map((bg) => ({ slotId: backgroundTileSlot(bg.id, prefix), label: bg.label })),
     },
   ];

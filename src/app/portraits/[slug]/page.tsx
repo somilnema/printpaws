@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +15,7 @@ import { FAQ } from "@/components/FAQ";
 import { IllustratedCarousel } from "@/components/IllustratedCarousel";
 import { InstagramFeed } from "@/components/InstagramFeed";
 import { TrustFeatures } from "@/components/TrustFeatures";
+import { TrustpilotRating } from "@/components/TrustpilotRating";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { ScrollingTicker } from "@/components/ScrollingTicker";
 import { Footer } from "@/components/Footer";
@@ -109,6 +111,20 @@ export default async function PortraitPage({ params }: PortraitPageProps) {
     loadLandingContent(),
   ]);
   const subtitle = everydayContent ? everydayContent.header.pageSubtitle : "Free shipping across India";
+  // Same Trustpilot row as the home page (its rating, label and switch), and each product can hide it.
+  const rating =
+    everydayContent?.header.showRating && landing.home.showRating
+      ? { value: landing.home.rating, label: landing.home.ratingLabel }
+      : null;
+  // Card colour: every card on the page follows it; the Limited Edition heading strip keeps its own. Empty (Desk Portrait) keeps the old colours.
+  const pageStyle = everydayContent
+    ? ({
+        backgroundColor: everydayContent.header.pageBackground,
+        ...(everydayContent.header.cardBackground
+          ? { "--card-surface": everydayContent.header.cardBackground, "--page-surface": everydayContent.header.pageBackground }
+          : {}),
+      } as CSSProperties)
+    : undefined;
   const mediaPrefix = configurator ? CONFIGURATOR_MEDIA[configurator].prefix : undefined;
   // Admin → Configurator → Page sections: which shared sections this product page shows (all of them elsewhere).
   const below = everydayContent?.below;
@@ -116,10 +132,7 @@ export default async function PortraitPage({ params }: PortraitPageProps) {
 
   return (
     <SiteMediaProvider overrides={media}>
-    <div
-      className="min-h-screen flex flex-col bg-white"
-      style={everydayContent ? { backgroundColor: everydayContent.header.pageBackground } : undefined}
-    >
+    <div className="min-h-screen flex flex-col bg-white" style={pageStyle}>
       {/* The shop-wide rotation (Admin → Landing & home → Home page), as on the home page. */}
       <AnnouncementBar rotation={landing.homeAnnouncements} />
       <Navbar />
@@ -139,6 +152,7 @@ export default async function PortraitPage({ params }: PortraitPageProps) {
             {subtitle ? (
               <p className="text-[13px] text-gray-500 px-2 leading-relaxed font-inter mt-1">{subtitle}</p>
             ) : null}
+            {rating ? <TrustpilotRating rating={rating.value} label={rating.label} /> : null}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-20 pb-8 lg:pb-20 relative">
@@ -161,6 +175,8 @@ export default async function PortraitPage({ params }: PortraitPageProps) {
               flow={configurator ?? "standard"}
               everydayContent={everydayContent}
               initialCatalog={catalog}
+              subtitle={subtitle}
+              rating={rating}
               compactChoices
             />
           </div>

@@ -118,7 +118,7 @@ export function LandingHero({ photo, video, fallbackPhoto, copy, benefits }: Lan
       )}
 
       <div className="px-4 md:mx-auto md:max-w-md">
-        <ScrollToPortraits className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-terracotta text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(180,71,42,0.8)] transition-colors hover:bg-terracotta-dark">
+        <ScrollToPortraits className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(168,123,98,0.8)] transition-colors hover:bg-primary-dark">
           {copy.cta}
           <ArrowDown aria-hidden size={18} />
         </ScrollToPortraits>

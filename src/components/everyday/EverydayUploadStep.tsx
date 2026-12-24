@@ -26,8 +26,8 @@ type Props = {
   onCustomerEmail: (v: string) => void;
   onAddToCart: () => void;
   fileInputId?: string;
-  /** Shown before the Photo Guide card (Multi-Pet / You & Your Pet photo method cards). */
-  beforeGuide?: ReactNode;
+  /** Shown right after the Photo Guide card (Multi-Pet / You & Your Pet photo method cards). */
+  afterGuide?: ReactNode;
   /** Replaces the single photo upload (method-specific upload boxes and reference photos). */
   uploadSection?: ReactNode;
   /** Shown between the uploads and Your Details (artist instructions). */
@@ -106,7 +106,7 @@ export function EverydayUploadStep({
   onCustomerEmail,
   onAddToCart,
   fileInputId = "everyday-pet-photo-upload",
-  beforeGuide,
+  afterGuide,
   uploadSection,
   beforeDetails,
   addToCartDisabled = false,
@@ -118,12 +118,10 @@ export function EverydayUploadStep({
     <div className="space-y-6">
       <StepIntro title={copy.title} description={copy.description} />
 
-      {beforeGuide}
-
       <button
         type="button"
         onClick={showPhotoGuide}
-        className="flex min-h-[72px] w-full items-center gap-3 rounded-[10px] bg-[#F9EFE4] px-4 py-3 text-left transition-colors hover:bg-[#F4E6D8]"
+        className="flex min-h-[72px] w-full items-center gap-3 rounded-[10px] bg-[var(--card-surface,#F9EFE4)] px-4 py-3 text-left transition-colors hover:bg-[#F4E6D8]"
       >
         <ImageIcon size={24} strokeWidth={1.75} className="shrink-0 text-[#A97659]" />
         <span className="min-w-0 flex-1">
@@ -134,6 +132,8 @@ export function EverydayUploadStep({
         </span>
         <ChevronRight size={20} className="shrink-0 text-[#6B5E53]" />
       </button>
+
+      {afterGuide}
 
       {uploadSection ?? (
       <div className="space-y-3">
@@ -152,7 +152,7 @@ export function EverydayUploadStep({
         <label
           htmlFor={fileInputId}
           className={`flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[12px] border-2 border-dashed px-4 py-5 text-center transition-colors ${
-            fieldErrors.photo ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[#FFFDF9] hover:bg-[#FBF5EE]"
+            fieldErrors.photo ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[var(--card-surface,#FFFDF9)] hover:bg-[#FBF5EE]"
           }`}
         >
           <CloudUpload size={32} strokeWidth={1.5} className="text-[#2D2D2D]" />
@@ -265,8 +265,11 @@ export function EverydayUploadStep({
         </DetailField>
 
         {copy.reassurance ? (
-          <div className="flex min-h-[72px] items-center gap-3 rounded-[10px] bg-[#F9EFE4] px-4 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1E2D3] text-[#A97659]">
+          <div className="flex min-h-[72px] items-center gap-3 rounded-[10px] bg-[var(--card-surface,#F9EFE4)] px-4 py-3">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1E2D3]"
+              style={{ color: copy.reassuranceColor }}
+            >
               <ShieldCheck size={24} strokeWidth={1.75} />
             </span>
             <p className="text-[14px] leading-snug text-[#6B5E53]">{copy.reassurance}</p>

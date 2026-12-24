@@ -141,8 +141,8 @@ export default async function LandingPage() {
 
   return (
     <SiteMediaProvider overrides={media}>
-      <div className="flex min-h-screen flex-col bg-cream text-cocoa">
-        <AnnouncementBar messages={announcements} colorClass="bg-terracotta" />
+      <div className="flex min-h-screen flex-col bg-white text-cocoa">
+        <AnnouncementBar messages={announcements} colorClass="bg-[#FF5959]" />
         <Navbar homeHref="/landing" />
         <CartBridge />
 

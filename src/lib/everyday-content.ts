@@ -74,10 +74,6 @@ export function isBundleTier(value: unknown): value is BundleTier {
 
 export type DeskPets = 1 | 2 | 3;
 
-export type PetTypeId = "dog" | "cat" | "other";
-
-export const PET_TYPE_IDS: PetTypeId[] = ["dog", "cat", "other"];
-
 /** What every bundle tier contains (fixed in code so nothing is charged twice). */
 export type BundleInclusion = "portrait" | "mug" | "digital" | "magnet" | "standard_packaging" | "premium_packaging";
 
@@ -134,6 +130,14 @@ export type EverydayContent = {
     discountPercent: number;
     discountBadge: string;
     pageBackground: string;
+    /** Every card on the page (styles, sizes, reviews, information boxes). Empty keeps each card's own colour. */
+    cardBackground: string;
+    /** Star rating row under the free-shipping line. Its stars and name are the home page's (Landing & home → Home page). */
+    showRating: boolean;
+    /** Dark review card under the price. Its photo is Media → Reviews → Nandini's photo. */
+    showQuickReview: boolean;
+    quickReviewName: string;
+    quickReviewText: string;
     /** Breadcrumb link before the product name (desktop). */
     homeLabel: string;
     /** Pop-up when a choice can't go on, e.g. a size not offered for this many pets. */
@@ -240,6 +244,8 @@ export type EverydayContent = {
     emailPlaceholder: string;
     optionalLabel: string;
     reassurance: string;
+    /** Shield icon in the reassurance box. */
+    reassuranceColor: string;
     addToCartLabel: string;
     showTrust: boolean;
     photoError: string;
@@ -336,10 +342,8 @@ export type EverydayContent = {
   desk?: DeskContent;
   /** Desk Portrait only: background colour swatches (ids are stored on orders). */
   deskColours?: DeskColour[];
-  /** Signature Gift Bundle only: tiers, greeting card and pet details copy. */
+  /** Signature Gift Bundle only: tiers, greeting card and order tracking copy. */
   bundle?: BundleContent;
-  /** Signature Gift Bundle only: the pet age choices (may be empty). */
-  bundleAges?: string[];
 };
 
 export type DeskColour = { id: string; label: string; color: string; visible: boolean; custom: boolean };
@@ -434,28 +438,22 @@ export type BundleContent = {
   greetingPlaceholder: string;
   greetingMax: number;
   greetingError: string;
-  // Step 3
-  showPetDetails: boolean;
   /** Step 1 size cards show a price. Off by default (handoff p3: no price in the configurator). */
   showSizePrices: boolean;
+  // Step 1, under the Continue button: a card for customers who already ordered. Its button opens /track-order.
+  showTrackOrder: boolean;
+  trackOrderTitle: string;
+  trackOrderDescription: string;
+  trackOrderButton: string;
+  // Step 3
   /** Inline tips box under the upload tile (tips = Photo guide tips). Empty hides it. */
   guidelinesTitle: string;
-  petDetailsHeading: string;
-  petTypeLabel: string;
-  dogLabel: string;
-  catLabel: string;
-  otherLabel: string;
-  breedLabel: string;
-  breedPlaceholder: string;
-  ageLabel: string;
-  agePlaceholder: string;
   // Cart / order labels
   tierCartLabel: string;
   includedHeading: string;
   includedValue: string;
   greetingCartLabel: string;
   greetingMessageCartLabel: string;
-  petDetailsCartLabel: string;
   // Inclusion labels (cart, staff view, vendor note)
   itemPortrait: string;
   itemMug: string;
@@ -467,7 +465,7 @@ export type BundleContent = {
 
 /**
  * Copy and switches the Multi-Pet and You & Your Pet flows add to the Everyday shape.
- * Anything Peternity has not approved yet (Limited Edition, Mixed Photos, …) starts switched off.
+ * Anything Peternity has not approved yet (Mixed Photos, the halo, …) starts switched off.
  */
 export type FlowContent = {
   // Step 1: composition cards (You & Your Pet) or pet-count cards (Multi-Pet)
@@ -550,6 +548,9 @@ export type FlowContent = {
 
 const NEUTRAL_COLOR = "#F1E7DC";
 
+// Pre-launch briefs (December 2026): Everyday, Multi-Pet, You & Your Pet, Memorial and the Gift Bundle share a white
+// page with off-white cards, the rating row, the quick review, a green shield, and steps that open on their first choice
+// (empty title and description). Desk Portrait is not part of them: DEFAULT_MINI_DESK_CONTENT keeps its own look.
 export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
   header: {
     productName: "Everyday Pet Portrait",
@@ -561,7 +562,12 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
     priceFormat: "Rs. {price}.00",
     discountPercent: 30,
     discountBadge: "{percent}% OFF",
-    pageBackground: "#FAF7F2",
+    pageBackground: "#FFFFFF",
+    cardBackground: "#FCFAF9",
+    showRating: true,
+    showQuickReview: true,
+    quickReviewName: "Nandini",
+    quickReviewText: "My whole family loved it",
     homeLabel: "Home",
     noticeTitle: "Missing Details",
     noticeButton: "Got It",
@@ -572,8 +578,8 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
   },
   step1: {
     progressName: "Choose Your Portrait",
-    title: "Choose Your Portrait",
-    description: "Select your preferred portrait style and size. We'll create a beautiful, hand-drawn portrait of your pet.",
+    title: "",
+    description: "",
     defaultStyle: "framed",
     defaultFramedSize: '8"x10"',
     defaultCanvasSize: '8"x12"',
@@ -607,14 +613,14 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
   },
   step2: {
     progressName: "Personalize Your Portrait",
-    title: "Personalize Your Portrait",
-    description: "Choose a background and add optional details to make it uniquely yours.",
+    title: "",
+    description: "",
     showFrameColor: true,
     frameHeading: "Choose a Frame Colour",
     defaultFrame: "black",
     backgroundHeading: "1. Choose a Background",
     defaultBackground: "Pearl",
-    premiumHint: "Premium + {price}",
+    premiumHint: "",
     limitedHeading: "Limited Edition Backgrounds",
     limitedPrice: "+ {price}",
     optionalLabel: "(Optional)",
@@ -642,8 +648,8 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
   },
   step3: {
     progressName: "Upload Your Photo",
-    title: "Upload Your Photo",
-    description: "Choose a clear photo of your furry friend. We'll turn it into a beautiful, hand-drawn portrait you'll love.",
+    title: "",
+    description: "",
     guideTitle: "Photo Guide",
     guideDescription: "See example photos and helpful tips to get the best result.",
     uploadHeading: "1. Upload a Photo",
@@ -664,6 +670,7 @@ export const DEFAULT_EVERYDAY_CONTENT: EverydayContent = {
     emailPlaceholder: "you@example.com",
     optionalLabel: "(Optional)",
     reassurance: "You'll receive a preview before printing, with unlimited revisions to get your portrait just right.",
+    reassuranceColor: "#2E7D32",
     addToCartLabel: "Add to Cart",
     showTrust: true,
     photoError: "Please choose a pet photo to continue.",
@@ -855,7 +862,7 @@ const MULTI_PET_FLOW: FlowContent = {
   familyDescription: "",
   upgradeLabel: "+{price}",
   petsWord: "Pets",
-  showLimited: false,
+  showLimited: true,
   soloPersonLabel: "",
   soloPersonPlaceholder: "",
   soloPetLabel: "",
@@ -921,7 +928,7 @@ const MULTI_PET_FLOW: FlowContent = {
 
 // You & Your Pet handoff: one flat family upgrade, no people / pet counters, no halo in this release.
 const YOU_PET_FLOW: FlowContent = {
-  choiceHeading: "1. Choose Your Composition",
+  choiceHeading: "2. Choose Your Composition",
   choiceDescription: "",
   includedLabel: "Included in starting price",
   soloTitle: "Me & My Pet",
@@ -930,7 +937,7 @@ const YOU_PET_FLOW: FlowContent = {
   familyDescription: "A family portrait with your pet.",
   upgradeLabel: "+ {price}",
   petsWord: "",
-  showLimited: false,
+  showLimited: true,
   soloPersonLabel: "Your name",
   soloPersonPlaceholder: "e.g. Priya",
   soloPetLabel: "Your pet's name",
@@ -999,14 +1006,12 @@ export const DEFAULT_MULTI_PET_CONTENT: EverydayContent = (() => {
   // Handoff: strikethrough and badge only for a genuine approved discount (set it in the admin when there is one).
   content.header.discountPercent = 0;
   Object.assign(content.step1, {
-    title: "Bring Your Pets Together",
-    description: "Celebrate all your furry family members in one beautiful portrait.",
     styleHeading: "1. Select Portrait Style",
     sizeHeading: "3. Choose Your Size",
   });
   Object.assign(content.step2, {
-    frameHeading: "1. Choose Frame Colour",
-    backgroundHeading: "2. Choose a Background",
+    backgroundHeading: "1. Choose a Background",
+    frameHeading: "2. Choose Frame Colour",
     petNameHeading: "3. Add Your Pets' Names",
     petNameDescription: "Show your pets' names on the portrait.",
     petNamePlaceholder: "Pet {n} Name",
@@ -1015,15 +1020,9 @@ export const DEFAULT_MULTI_PET_CONTENT: EverydayContent = (() => {
     subtitleDescription: "Add a short message or quote (e.g. Our Little Family).",
     subtitlePlaceholder: "Our Little Family",
     subtitleDefaultOn: false,
-    showPriority: false,
-    priorityDefaultOn: false,
-    priorityDescription: "",
-    priorityInfo: "",
   });
   Object.assign(content.step3, {
     progressName: "Upload Your Photos",
-    title: "Upload Your Pets' Photos",
-    description: "Share clear photos of all your pets. We'll turn them into a beautiful, hand-drawn portrait you'll love.",
     detailsHeading: "Your Details",
     photoError: "Please upload the photos we need to continue.",
   });
@@ -1042,9 +1041,8 @@ export const DEFAULT_MULTI_PET_CONTENT: EverydayContent = (() => {
   };
   content.cart.petNameLabel = "Pet names";
   content.cart.frameLabel = "Frame colour";
-  // Handoff p11/p12: an original price only for a genuine discount. p13: Desk Portrait and delivery promises are unconfirmed.
+  // Handoff p11/p12: an original price only for a genuine discount. p13: the Desk Portrait add-on is unconfirmed.
   content.cart.showCompareAt = false;
-  content.step1.showDeliveryEstimate = false;
   content.extras.desk = { ...content.extras.desk, visible: false, description: "A compact portrait with a stand, perfect for your desk." };
   // The Everyday testimonial is about one pet.
   content.below.showTestimonial = false;
@@ -1059,15 +1057,14 @@ export const DEFAULT_YOU_PET_CONTENT: EverydayContent = (() => {
   const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
   content.header.productName = "You & Your Pet Portrait";
   content.header.discountPercent = 0;
+  // Order: style, composition, size (Me & My Pet brief: Step 1 begins with Select Portrait Style).
   Object.assign(content.step1, {
-    title: "Together Is Our Favourite Place",
-    description: "Turn a special moment with your loved ones and your pet into a beautiful, hand-drawn portrait.",
-    styleHeading: "2. Select Portrait Style",
+    styleHeading: "1. Select Portrait Style",
     sizeHeading: "3. Choose Your Size",
   });
   Object.assign(content.step2, {
-    frameHeading: "1. Choose Frame Colour",
-    backgroundHeading: "2. Choose a Background",
+    backgroundHeading: "1. Choose a Background",
+    frameHeading: "2. Choose Frame Colour",
     petNameHeading: "3. Add Names",
     petNameDescription: "Show names on the portrait.",
     petNameDefaultOn: false,
@@ -1075,15 +1072,9 @@ export const DEFAULT_YOU_PET_CONTENT: EverydayContent = (() => {
     subtitleDescription: "Add a short message or quote (e.g. Best Friends Forever).",
     subtitlePlaceholder: "Best Friends Forever",
     subtitleDefaultOn: false,
-    showPriority: false,
-    priorityDefaultOn: false,
-    priorityDescription: "",
-    priorityInfo: "",
   });
   Object.assign(content.step3, {
     progressName: "Upload Your Photos",
-    title: "Upload Your Photos & Details",
-    description: "Share your photos and a few details so our artists can create your perfect portrait.",
     detailsHeading: "Your Details",
     photoError: "Please upload the photos we need to continue.",
   });
@@ -1109,15 +1100,9 @@ export const DEFAULT_YOU_PET_CONTENT: EverydayContent = (() => {
 export const DEFAULT_MEMORIAL_CONTENT: EverydayContent = (() => {
   const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
   content.header.productName = "Memorial Portrait";
-  Object.assign(content.step1, {
-    progressName: "Choose Their Portrait",
-    title: "Choose Their Portrait",
-    description: "Select a style and size for a hand-drawn portrait that honours your beloved companion.",
-  });
+  content.step1.progressName = "Choose Their Portrait";
   Object.assign(content.step2, {
     progressName: "Personalize Their Tribute",
-    title: "Personalize Their Tribute",
-    description: "Choose a background and add the words that keep their memory close.",
     petNameHeading: "2. Add Their Name",
     petNameDescription: "Show your pet's name on the portrait.",
     subtitleHeading: "3. Add a Memorial Line",
@@ -1126,11 +1111,10 @@ export const DEFAULT_MEMORIAL_CONTENT: EverydayContent = (() => {
     subtitleMax: 40,
     showHalo: true,
     haloDescription: "A soft golden halo above their head, a gentle tribute to a soul at rest.",
+    priorityDescription: "Get your preview within 1 working day (Instead of 2–3 working days).",
   });
   Object.assign(content.step3, {
     progressName: "Upload Their Photo",
-    title: "Upload Their Photo",
-    description: "Choose a clear photo you treasure. We'll carefully turn it into a hand-drawn portrait that honours their memory.",
     reassurance: "You'll see a preview before printing, with unlimited revisions until it feels just like them.",
   });
   content.trust = [
@@ -1234,24 +1218,17 @@ const DEFAULT_BUNDLE: BundleContent = {
   greetingPlaceholder: "Write a heartfelt message for your loved one...",
   greetingMax: 150,
   greetingError: "Please write the message for your greeting card.",
-  showPetDetails: true,
   showSizePrices: false,
+  showTrackOrder: true,
+  trackOrderTitle: "Where Is My Order?",
+  trackOrderDescription: "Already ordered? Check its status with the phone number from your order.",
+  trackOrderButton: "Track My Order",
   guidelinesTitle: "Photo Guidelines for Best Results",
-  petDetailsHeading: "2. Pet Details",
-  petTypeLabel: "Pet Type",
-  dogLabel: "Dog",
-  catLabel: "Cat",
-  otherLabel: "Other",
-  breedLabel: "Breed",
-  breedPlaceholder: "e.g., Golden Retriever",
-  ageLabel: "Age",
-  agePlaceholder: "Select age",
   tierCartLabel: "Bundle",
   includedHeading: "Included in your bundle",
   includedValue: "Included",
   greetingCartLabel: "Personalised Greeting Card",
   greetingMessageCartLabel: "Card message",
-  petDetailsCartLabel: "Pet details",
   itemPortrait: "Personalised Pet Portrait",
   itemMug: "Custom Pet Mug",
   itemDigital: "High-Resolution Digital Portrait",
@@ -1260,21 +1237,12 @@ const DEFAULT_BUNDLE: BundleContent = {
   itemPremiumPackaging: "Premium Gift Packaging",
 };
 
-const DEFAULT_BUNDLE_AGES = ["< 1 year", "1 – 3 years", "4 – 7 years", "8+ years"];
-
-/** Shared by both new products: no priority, no fake discount, no unconfirmed promises. */
+/** Shared by both new products: no fake discount, no unconfirmed promises. */
 function newProductBase(productName: string): EverydayContent {
   const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
   content.header.productName = productName;
   content.header.discountPercent = 0;
-  Object.assign(content.step2, {
-    petNameDefaultOn: false,
-    subtitleDefaultOn: false,
-    showPriority: false,
-    priorityDefaultOn: false,
-    priorityDescription: "",
-    priorityInfo: "",
-  });
+  Object.assign(content.step2, { petNameDefaultOn: false, subtitleDefaultOn: false });
   content.step1.showDeliveryEstimate = false;
   content.below.showTestimonial = false;
   content.cart.showCompareAt = false;
@@ -1283,6 +1251,9 @@ function newProductBase(productName: string): EverydayContent {
 
 export const DEFAULT_MINI_DESK_CONTENT: EverydayContent = (() => {
   const content = newProductBase("Desk Portrait");
+  // Not part of the pre-launch briefs: cream page, each card's own colour, no rating row or quick review, brown shield.
+  Object.assign(content.header, { pageBackground: "#FAF7F2", cardBackground: "", showRating: false, showQuickReview: false });
+  content.step3.reassuranceColor = "#A97659";
   for (const id of EXTRA_IDS) content.extras[id] = { ...content.extras[id], visible: false };
   // No unnecessary add-ons: the wooden stand is always included.
   content.cart.showGift = false;
@@ -1295,6 +1266,10 @@ export const DEFAULT_MINI_DESK_CONTENT: EverydayContent = (() => {
     progressName: "Personalise Your Portrait",
     title: "Personalise Your Portrait",
     description: "Choose a background colour and add your pet's name and an optional subtitle.",
+    premiumHint: "Premium + {price}",
+    showPriority: false,
+    priorityDescription: "",
+    priorityInfo: "",
   });
   Object.assign(content.step3, {
     title: "Upload Your Photo",
@@ -1324,36 +1299,30 @@ export const DEFAULT_GIFT_BUNDLE_CONTENT: EverydayContent = (() => {
   content.cart.showGift = false;
   Object.assign(content.step1, {
     progressName: "Choose Your Gift Bundle",
-    title: "Choose Your Gift Bundle",
-    description: "Choose the gift that feels right. Every bundle includes a personalised pet portrait.",
     styleHeading: "2. Select Portrait Style",
     sizeHeading: "3. Choose Your Size",
   });
   Object.assign(content.step2, {
     progressName: "Personalise Your Gift",
-    title: "Personalise Your Gift",
-    description: "Add a personal touch to make this gift truly special.",
     showFrameColor: false,
-    backgroundHeading: "1. Choose a Portrait Background",
+    backgroundHeading: "1. Choose a Background",
     petNameHeading: "2. Add Your Pet's Name",
     petNameMax: 20,
     subtitleHeading: "3. Add a Subtitle",
     subtitlePlaceholder: "My Little Sunshine",
+    priorityDescription: "Get your preview within 1 working day (Instead of 2–3 working days).",
   });
   Object.assign(content.step3, {
-    title: "Upload Your Photo",
-    description: "Share your pet's photo and a few details to create a perfect, personalised gift.",
     uploadHeading: "1. Upload Your Pet's Photo",
-    detailsHeading: "3. Your Details",
+    detailsHeading: "2. Your Details",
   });
-  content.backgrounds = handoffBackgrounds().map((bg) => (bg.limited ? { ...bg, visible: false } : bg));
+  content.backgrounds = handoffBackgrounds();
   // Handoff p8 photo guidance.
   content.photoGuide = {
     ...content.photoGuide,
     tips: ["Clear & well-lit photo", "Facing the camera", "Head and chest visible", "No filters or heavy edits"],
   };
   content.bundle = { ...DEFAULT_BUNDLE };
-  content.bundleAges = [...DEFAULT_BUNDLE_AGES];
   content.hiddenSizes = {};
   return content;
 })();
@@ -1552,15 +1521,18 @@ export function mergeEverydayContent(raw: unknown, base: EverydayContent = DEFAU
   const extrasRaw = isRecord(source.extras) ? source.extras : {};
   const header = mergeFlat(d.header, source.header, "header");
   header.pageBackground = normalizeHex(header.pageBackground, d.header.pageBackground);
+  header.cardBackground = normalizeHex(header.cardBackground, d.header.cardBackground);
   const step1 = mergeFlat(d.step1, source.step1, "step1");
   if (step1.defaultStyle !== "framed" && step1.defaultStyle !== "canvas") step1.defaultStyle = d.step1.defaultStyle;
   step1.deliveryMaxDays = Math.max(step1.deliveryMinDays, step1.deliveryMaxDays);
+  const step3 = mergeFlat(d.step3, source.step3, "step3");
+  step3.reassuranceColor = normalizeHex(step3.reassuranceColor, d.step3.reassuranceColor);
   return {
     header,
     gallery: mergeFlat(d.gallery, source.gallery, "gallery"),
     step1,
     step2: mergeFlat(d.step2, source.step2, "step2"),
-    step3: mergeFlat(d.step3, source.step3, "step3"),
+    step3,
     trustStep1: mergeTrust(source.trustStep1, d.trustStep1),
     trust: mergeTrust(source.trust, d.trust),
     backgrounds: mergeBackgrounds(source.backgrounds, d.backgrounds),
@@ -1613,13 +1585,13 @@ function mergeHiddenSizes(raw: unknown, keys: readonly string[]): Record<string,
 const MAX_LIST_ITEMS = 10;
 
 /** Admin string list: trimmed, empty entries dropped, capped. An empty saved list stays empty. */
-function mergeStringList(raw: unknown, defaults: string[], maxLength: number, unique = false): string[] {
+function mergeStringList(raw: unknown, defaults: string[], maxLength: number): string[] {
   if (!Array.isArray(raw)) return [...defaults];
-  const items = raw
+  return raw
     .filter((item): item is string => typeof item === "string")
     .map((item) => item.trim().slice(0, maxLength))
-    .filter(Boolean);
-  return (unique ? [...new Set(items)] : items).slice(0, MAX_LIST_ITEMS);
+    .filter(Boolean)
+    .slice(0, MAX_LIST_ITEMS);
 }
 
 function mergeDesk(raw: unknown, d: DeskContent, colours: DeskColour[]): DeskContent {
@@ -1693,7 +1665,6 @@ export function mergeProductContent(product: ConfiguratorProduct, raw: unknown):
   }
   if (base.bundle) {
     merged.bundle = mergeBundle(source.bundle, base.bundle);
-    merged.bundleAges = mergeStringList(source.bundleAges, base.bundleAges || DEFAULT_BUNDLE_AGES, 40, true);
   }
   if (base.flow) {
     merged.flow = mergeFlat(base.flow, source.flow, "flow");

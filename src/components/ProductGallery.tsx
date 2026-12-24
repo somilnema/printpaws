@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { Play, Volume2, VolumeX } from "lucide-react";
 import { useMedia, useUploadedMedia } from "@/components/SiteMedia";
+import { backgroundTileSlot, sharesEverydayTiles } from "@/lib/backgrounds";
 import { uploadedKey } from "@/lib/site-media-catalog";
 
 type Slide = { kind: "image" | "video"; src: string };
@@ -52,8 +53,12 @@ export function ProductGallery({
   const [activeImage, setActiveImage] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState("one");
   const [selectedFrame, setSelectedFrame] = useState("black");
-  const [selectedBgImage, setSelectedBgImage] = useState("/bg7.png");
+  const [selectedPattern, setSelectedPattern] = useState("bg7");
   const [muted, setMuted] = useState(true);
+  // Limited Edition on the pages that share Everyday's tiles: the same picture as the Step 2 tile. Others keep the built-in one.
+  const patternSrc = (id: string) =>
+    (sharesEverydayTiles(mediaPrefix || "") ? own(`bg-${id}`) || media(uploadedKey(backgroundTileSlot(id))) : "") ||
+    media(`/${id}.png`);
 
   useEffect(() => {
     // Selections refer to photo positions; the process video sits after photo 1. A hidden photo shows the first one.
@@ -70,7 +75,7 @@ export function ProductGallery({
     const handleBackgroundChange = (e: any) => {
       if (e.detail === "bg7" || e.detail === "bg8" || e.detail === "bg9") {
         setSelectedCategory("custom_bg");
-        setSelectedBgImage(`/${e.detail}.png`);
+        setSelectedPattern(e.detail);
       } else {
         setSelectedCategory("one");
         const colorMap: Record<string, number> = {
@@ -96,6 +101,9 @@ export function ProductGallery({
       }
     };
 
+    // Configurator Step 2: only the frame around the picture changes colour, the picture stays.
+    const handleFrameColour = (e: any) => setSelectedFrame(e.detail);
+
     const handleSizeChange = (e: any) => {
       if (e.detail === "framed_size") {
         setSelectedCategory("one");
@@ -108,12 +116,14 @@ export function ProductGallery({
 
     window.addEventListener('petSelectionChanged', handleCategoryChange);
     window.addEventListener('frameSelectionChanged', handleFrameChange);
+    window.addEventListener('frameColourChanged', handleFrameColour);
     window.addEventListener('backgroundSelectionChanged', handleBackgroundChange);
     window.addEventListener('sizeSelectionChanged', handleSizeChange);
     
     return () => {
       window.removeEventListener('petSelectionChanged', handleCategoryChange);
       window.removeEventListener('frameSelectionChanged', handleFrameChange);
+      window.removeEventListener('frameColourChanged', handleFrameColour);
       window.removeEventListener('backgroundSelectionChanged', handleBackgroundChange);
       window.removeEventListener('sizeSelectionChanged', handleSizeChange);
     };
@@ -178,7 +188,7 @@ export function ProductGallery({
         <AnimatePresence>
           {selectedCategory === "custom_bg" ? (
             <motion.div
-              key={selectedBgImage}
+              key={selectedPattern}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -194,7 +204,7 @@ export function ProductGallery({
                 <div 
                   className="w-full h-full p-4 md:p-8 flex items-center justify-center shadow-inner relative"
                   style={{
-                    backgroundImage: `url(${media(selectedBgImage)})`,
+                    backgroundImage: `url(${patternSrc(selectedPattern)})`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                   }}
@@ -285,26 +295,22 @@ export function ProductGallery({
       {/* Thumbnails */}
       <div className="flex gap-3 overflow-x-auto w-full md:max-w-[640px] px-4 md:px-0 py-2 hide-scrollbar scroll-smooth snap-x">
         {selectedCategory === "custom_bg" ? (
-          [
-            { id: "bg7", path: "/bg7.png" },
-            { id: "bg8", path: "/bg8.png" },
-            { id: "bg9", path: "/bg9.png" },
-          ].map((bgItem) => (
+          ["bg7", "bg8", "bg9"].map((id) => (
             <button
-              key={bgItem.id}
+              key={id}
               onClick={() => {
-                setSelectedBgImage(bgItem.path);
-                window.dispatchEvent(new CustomEvent('backgroundSelectionChanged', { detail: bgItem.id }));
+                setSelectedPattern(id);
+                window.dispatchEvent(new CustomEvent('backgroundSelectionChanged', { detail: id }));
               }}
               className={`relative w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden border-[2.5px] transition-all duration-300 ${
-                selectedBgImage === bgItem.path 
+                selectedPattern === id
                   ? "border-primary shadow-lg scale-[1.02]" 
                   : "border-transparent opacity-50 hover:opacity-100"
               }`}
             >
               <Image
-                src={media(bgItem.path)}
-                alt={bgItem.id}
+                src={patternSrc(id)}
+                alt={id}
                 fill
                 sizes="96px"
                 className="object-cover"

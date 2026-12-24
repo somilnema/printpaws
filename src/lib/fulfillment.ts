@@ -233,6 +233,13 @@ function newProductAddonLabel(token: string) {
   return Object.prototype.hasOwnProperty.call(NEW_PRODUCT_ADDON_LABELS, token) ? NEW_PRODUCT_ADDON_LABELS[token] : null;
 }
 
+/** Every portrait can have Priority Preview, so it is named here and never marks an order as a Desk Portrait / Gift Bundle. */
+const PRIORITY_TOKEN = "priority_preview";
+
+function readableToken(token: string) {
+  return newProductAddonLabel(token) || (token === PRIORITY_TOKEN ? "Priority Preview" : token);
+}
+
 function addonTokenList(addon: string | null | undefined) {
   return String(addon || "")
     .split(",")
@@ -246,21 +253,24 @@ export function hasNewProductAddon(addon: string | null | undefined) {
 }
 
 /**
- * Staff/vendor text for `orders.addon`. Only the Desk Portrait / Gift Bundle tokens are relabelled; any other
- * add-on list comes back exactly as stored, so existing orders read the same as before.
+ * Staff and email text for `orders.addon`. Desk Portrait / Gift Bundle lists are relabelled. Any other list comes
+ * back exactly as stored, except Priority Preview, which every portrait can have and which is always written out.
  */
 export function readableAddon(addon: string | null | undefined) {
   const raw = String(addon || "");
-  if (!hasNewProductAddon(raw)) return raw;
-  return addonTokenList(raw)
-    .map((token) => newProductAddonLabel(token) || token)
-    .join(", ");
+  if (!hasNewProductAddon(raw) && !addonTokenList(raw).includes(PRIORITY_TOKEN)) return raw;
+  return addonTokenList(raw).map(readableToken).join(", ");
 }
 
-/** One readable work item per token, for the Desk Portrait / Gift Bundle only (empty for every other order). */
+/**
+ * One readable work item per token, for the Desk Portrait / Gift Bundle only (empty for every other order).
+ * Priority Preview is left out: the preview is already approved when the vendor makes and packs the order.
+ */
 export function newProductWorkItems(addon: string | null | undefined) {
   if (!hasNewProductAddon(addon)) return [] as string[];
-  return addonTokenList(addon).map((token) => newProductAddonLabel(token) || token);
+  return addonTokenList(addon)
+    .filter((token) => token !== PRIORITY_TOKEN)
+    .map(readableToken);
 }
 
 function productTypeOf(value: unknown) {
@@ -315,7 +325,9 @@ export function newProductSummaryLines(details: unknown): string[] {
     return [
       `Signature Gift Bundle: ${bundle.bundle_label || bundle.bundle_tier}`,
       `Portrait: ${portrait.join(", ")}`,
-      bundle.background ? `Background: ${bundle.background.label || bundle.background.id}` : "",
+      bundle.background
+        ? `Background: ${bundle.background.label || bundle.background.id}${bundle.limited_edition_background ? " (Limited Edition)" : ""}`
+        : "",
       bundle.pet_name_enabled && bundle.pet_name ? `Pet name: ${bundle.pet_name}` : "",
       bundle.subtitle_enabled && bundle.subtitle ? `Subtitle: ${bundle.subtitle}` : "",
       items.length ? `Included (make and pack): ${items.map((item) => item.label || item.id).join(", ")}` : "",

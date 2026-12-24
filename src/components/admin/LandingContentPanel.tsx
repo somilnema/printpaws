@@ -77,7 +77,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
     { key: "breadcrumbHome", label: "Breadcrumb, first part (computers)" },
     { key: "breadcrumbProduct", label: "Breadcrumb, page name (computers)" },
     { key: "subtitle", label: "Line under the headline (phones)", hint: EMPTY_HIDES },
-    { key: "showRating", label: "Show the star rating row (phones)" },
+    { key: "showRating", label: "Show the star rating row (home page on phones, and product pages)" },
     { key: "rating", label: "Stars shown" },
     { key: "ratingLabel", label: "Name beside the stars", hint: "Leave empty to show only the stars." },
   ],
@@ -365,7 +365,7 @@ export function LandingContentPanel({
   return (
     <Panel
       title="Landing & home page text"
-      note="Every title, description, button, list and on/off switch on /landing, plus the announcement bar on the home page and product pages, and the home page breadcrumb and rating row. Prices come from Pricing; photos from the Photos tab and Media."
+      note="Every title, description, button, list and on/off switch on /landing, plus the announcement bar and star rating row on the home page and product pages, and the home page breadcrumb. Prices come from Pricing; photos from the Photos tab and Media."
     >
       {!initial.ready && initial.error ? <p className={`${warnClass} mb-4`}>{initial.error}</p> : null}
 

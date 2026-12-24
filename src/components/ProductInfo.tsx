@@ -92,7 +92,6 @@ import {
   type EverydayContent,
   type ExtraId,
   type NewProduct,
-  type PetTypeId,
 } from "@/lib/everyday-content";
 import {
   enabledMethods,
@@ -124,7 +123,8 @@ import { DeskPersonalizeStep } from "@/components/desk/DeskPersonalizeStep";
 import { PhotoSlots, type PhotoSlotSpec } from "@/components/newproduct/PhotoSlots";
 import { BundleTierCards } from "@/components/bundle/BundleTierCards";
 import { GreetingCardSection } from "@/components/bundle/GreetingCardSection";
-import { PetDetailsSection } from "@/components/bundle/PetDetailsSection";
+import { TrackOrderCard } from "@/components/bundle/TrackOrderCard";
+import { TrustpilotRating } from "@/components/TrustpilotRating";
 import { PortraitStyleInfographic } from "@/components/PortraitStylePreview";
 import { StandardChooseStep } from "@/components/standard/StandardChooseStep";
 import { StandardAddOnPicker, StandardBackgroundPicker, StandardFramePicker } from "@/components/standard/StandardCustomizeChoices";
@@ -229,8 +229,26 @@ function isBundleTierId(value: unknown): value is BundleTier {
   return value === "essential" || value === "signature";
 }
 
-function isPetTypeId(value: unknown): value is PetTypeId {
-  return value === "dog" || value === "cat" || value === "other";
+/** The older website's dark review card: photo, name, five stars and one line. */
+function QuickReviewCard({ image, name, text, className = "" }: { image: string; name: string; text: string; className?: string }) {
+  return (
+    <div className={`bg-[#1a1a1b] text-white p-4 rounded-3xl flex items-center gap-4 shadow-lg ${className}`}>
+      <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-white/10">
+        <Image src={image} alt="Review attachment" fill sizes="48px" className="object-cover" />
+      </div>
+      <div className="flex-1">
+        <div className="flex items-center justify-between mb-0.5">
+          <span className="text-sm font-bold tracking-tight">{name}</span>
+          <div role="img" aria-label="5 out of 5 stars" className="flex gap-[2px]">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} size={11} className="fill-[#FFB800] text-[#FFB800]" />
+            ))}
+          </div>
+        </div>
+        {text ? <p className="text-xs text-gray-400 italic">{`"${text}"`}</p> : null}
+      </div>
+    </div>
+  );
 }
 
 function FieldError({ message }: { message?: string }) {
@@ -248,6 +266,10 @@ type ProductInfoProps = {
   everydayContent?: EverydayContent;
   /** Live prices from the server, so the first paint never shows the built-in defaults. */
   initialCatalog?: PriceCatalog | null;
+  /** Free-shipping line under the product name on computers (phones show it above the gallery). */
+  subtitle?: string;
+  /** Trustpilot stars under that line; the page leaves it out when the admin hides them. */
+  rating?: { value: number; label: string } | null;
   /**
    * Standard flow only (product pages without a configurator, e.g. custom landing portraits): the style, size, pet,
    * frame, background and add-on choices use the Everyday configurator's compact boxes. The home page leaves it off.
@@ -261,6 +283,8 @@ export function ProductInfo({
   flow = "standard",
   everydayContent,
   initialCatalog,
+  subtitle: pageSubtitle = "",
+  rating = null,
   compactChoices = false,
 }: ProductInfoProps = {}) {
   // "everyday" = the Everyday three-step design. Every configurator product uses it with its own content.
@@ -278,6 +302,10 @@ export function ProductInfo({
   const isBundle = flow === "gift_bundle";
   const newProduct: NewProduct | null = isDesk ? "mini_desk" : isBundle ? "gift_bundle" : null;
   const content = everydayContent ?? (configurator ? defaultContent(configurator) : DEFAULT_EVERYDAY_CONTENT);
+  // Bigger bold price, with free shipping and stars on computers. Desk Portrait keeps its earlier header.
+  const strongHeader = everyday && !isDesk;
+  const showQuickReview =
+    everyday && content.header.showQuickReview && Boolean(content.header.quickReviewName.trim() || content.header.quickReviewText.trim());
   const deskCopy = isDesk ? content.desk : undefined;
   const bundleCopy = isBundle ? content.bundle : undefined;
   const flowCopy = flowProduct ? content.flow : undefined;
@@ -402,9 +430,6 @@ export function ProductInfo({
   );
   const [greetingCard, setGreetingCard] = useState(false);
   const [greetingMessage, setGreetingMessage] = useState("");
-  const [petType, setPetType] = useState<PetTypeId | "">("");
-  const [petBreed, setPetBreed] = useState("");
-  const [petAge, setPetAge] = useState("");
   // Path of the page whose portrait is already in the cart, when this page can't show it.
   const foreignCartRef = useRef<string | null>(null);
   const pageOwner: CartOwner = configurator ?? "standard";
@@ -588,9 +613,6 @@ export function ProductInfo({
         if (src.bundleTier === "" || isBundleTierId(src.bundleTier)) setBundleTier(src.bundleTier as BundleTier | "");
         if (typeof src.greetingCard === "boolean") setGreetingCard(src.greetingCard);
         if (typeof src.greetingMessage === "string") setGreetingMessage(src.greetingMessage);
-        if (src.petType === "" || isPetTypeId(src.petType)) setPetType(src.petType as PetTypeId | "");
-        if (typeof src.petBreed === "string") setPetBreed(src.petBreed);
-        if (typeof src.petAge === "string") setPetAge(src.petAge);
         if (typeof src.petName === "string" && src.petName) setPetName(src.petName);
         if (src.flowPhotos && typeof src.flowPhotos === "object") uploads.restore(src.flowPhotos as Record<string, SavedSlot>);
         return;
@@ -734,9 +756,6 @@ export function ProductInfo({
             bundleTier,
             greetingCard,
             greetingMessage,
-            petType,
-            petBreed,
-            petAge,
             flowPhotos: uploads.savedSlots(),
           }
         : {}),
@@ -806,9 +825,6 @@ export function ProductInfo({
     greetingCard,
     greetingMessage,
     greetingOn,
-    petType,
-    petBreed,
-    petAge,
   ]);
 
   // Multi-Pet / You & Your Pet / Desk / Bundle draft, kept whichever page owns the cart (photos are saved links, never files).
@@ -825,6 +841,7 @@ export function ProductInfo({
             selectedFrame,
             selectedPets: pricedPets,
             selectedBg,
+            priorityPreview,
             includePetName,
             includeSubtitle,
             subtitle,
@@ -835,9 +852,6 @@ export function ProductInfo({
             bundleTier,
             greetingCard,
             greetingMessage,
-            petType,
-            petBreed,
-            petAge,
             flowPhotos: uploads.savedSlots(),
           })
         );
@@ -900,9 +914,6 @@ export function ProductInfo({
     bundleTier,
     greetingCard,
     greetingMessage,
-    petType,
-    petBreed,
-    petAge,
   ]);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1004,7 +1015,7 @@ export function ProductInfo({
       : petName;
   const effectiveSubtitle = everyday ? (includeSubtitle ? subtitle.trim() : "") : memorialText;
   // Everyday tiles: admin order, labels and visibility; ids stay the order / pricing keys.
-  // Limited Edition stays hidden on Multi-Pet / You & Your Pet until the admin switches it on (handoffs).
+  // Multi-Pet / You & Your Pet have one switch for all Limited Edition tiles (flow.showLimited).
   const everydayBackgrounds = content.backgrounds
     .filter((entry) => entry.visible && (!flowCopy || flowCopy.showLimited || !entry.limited))
     .map((entry) => {
@@ -1515,9 +1526,6 @@ export function ProductInfo({
           bundleTier: isBundle && bundleTier ? bundleTier : undefined,
           greetingCard: isBundle ? greetingOn : undefined,
           greetingMessage: isBundle ? (greetingOn ? greetingMessage.trim() : "") : undefined,
-          petType: isBundle ? petType : undefined,
-          petBreed: isBundle ? petBreed.trim().slice(0, 40) : undefined,
-          petAge: isBundle ? ((content.bundleAges ?? []).includes(petAge) ? petAge : "") : undefined,
         }
       : null;
 
@@ -2042,16 +2050,6 @@ export function ProductInfo({
     .join(", ");
   const bundleTierTitle = (tier: BundleTier | "") =>
     !bundleCopy || !tier ? "" : tier === "signature" ? bundleCopy.signatureTitle : bundleCopy.essentialTitle;
-  const petTypeLabel = !bundleCopy
-    ? ""
-    : petType === "dog"
-      ? bundleCopy.dogLabel
-      : petType === "cat"
-        ? bundleCopy.catLabel
-        : petType === "other"
-          ? bundleCopy.otherLabel
-          : "";
-  const petDetailsValue = [petTypeLabel, petBreed.trim(), petAge].filter(Boolean).join(" · ");
   const inclusionLabel = (item: ReturnType<typeof bundleInclusions>[number]) => {
     if (!bundleCopy) return item;
     switch (item) {
@@ -2092,7 +2090,9 @@ export function ProductInfo({
             { icon: "background", label: content.cart.backgroundLabel, value: backgroundLabel(selectedBg) },
             effectivePetName ? { icon: "name", label: content.cart.petNameLabel, value: effectivePetName } : null,
             effectiveSubtitle ? { icon: "subtitle", label: content.cart.subtitleLabel, value: effectiveSubtitle } : null,
-            petDetailsValue ? { icon: "petdetails", label: bundleCopy.petDetailsCartLabel, value: petDetailsValue } : null,
+            priorityPreview
+              ? { icon: "priority", label: content.cart.priorityLabel, value: formatRupee(catalog.priorityPreview) }
+              : null,
             { icon: "photos", label: content.cart.photoLabel, value: newPhotoValue || "—", thumb: newPreviewUrl },
           ].filter(Boolean) as CartDetail[])
         : undefined;
@@ -2269,13 +2269,23 @@ export function ProductInfo({
         <h1 className="hidden lg:block text-5xl lg:text-[56px] font-normal text-[#1a1a1b] leading-tight font-playfair tracking-tight">
           {title}
         </h1>
-    
+        {strongHeader && (pageSubtitle || rating) ? (
+          <div className="hidden lg:block space-y-1.5">
+            {pageSubtitle ? <p className="font-inter text-[15px] leading-relaxed text-gray-500">{pageSubtitle}</p> : null}
+            {rating ? <TrustpilotRating rating={rating.value} label={rating.label} className="flex items-center gap-2" /> : null}
+          </div>
+        ) : null}
+
         {everyday ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-inter text-[18px] font-semibold text-[#2D2D2D]">{fill(content.header.priceFormat, { price: totalPrice })}</span>
+            <span
+              className={`font-inter ${strongHeader ? "text-[22px] font-bold leading-tight text-[#1a1a1b]" : "text-[18px] font-semibold text-[#2D2D2D]"}`}
+            >
+              {fill(content.header.priceFormat, { price: totalPrice })}
+            </span>
             {productType === "portrait" && content.header.discountPercent > 0 ? (
               <>
-                <span className="font-inter text-[14px] text-[#9B8B7D] line-through">
+                <span className={`font-inter text-[#9B8B7D] line-through ${strongHeader ? "text-[16px]" : "text-[14px]"}`}>
                   {fill(content.header.priceFormat, { price: compareAtPrice(totalPrice, content.header.discountPercent) })}
                 </span>
                 {content.header.discountBadge ? (
@@ -2314,11 +2324,12 @@ export function ProductInfo({
             {`+${formatRupee(deskExtraAmount)} · ${deskPetsLabel}`}
           </p>
         ) : null}
-        {productType === "portrait" && everyday && ((breakdown.priority || 0) + breakdown.premiumBg + (breakdown.tribute || 0) + breakdown.halo > 0) ? (
+        {productType === "portrait" && everyday && ((breakdown.priority || 0) + breakdown.premiumBg + (breakdown.tribute || 0) + breakdown.halo + greetingLineAmount > 0) ? (
           <p className="mt-1 text-[12px] font-medium text-[#8B7B6B]">
             {[
               breakdown.premiumBg > 0 ? `${formatRupee(breakdown.premiumBg)} ${content.step2.limitedHeading}` : "",
               breakdown.halo > 0 ? `${formatRupee(breakdown.halo)} ${content.step2.haloTitle}` : "",
+              greetingLineAmount > 0 ? `${formatRupee(greetingLineAmount)} ${bundleCopy?.greetingCartLabel || ""}` : "",
               (breakdown.priority || 0) > 0 ? `${formatRupee(breakdown.priority)} ${content.step2.priorityTitle}` : "",
               (breakdown.tribute || 0) > 0 ? `${formatRupee(breakdown.tribute)} ${flowCopy?.haloCartLabel || ""}` : "",
             ]
@@ -2328,32 +2339,25 @@ export function ProductInfo({
         ) : null}
       </div>
 
-      <hr className="hidden lg:block border-gray-100 my-2" />
+      {showQuickReview ? (
+        <QuickReviewCard
+          image={media("Nandini review image.jpg.jpeg")}
+          name={content.header.quickReviewName}
+          text={content.header.quickReviewText}
+          className="mt-3 lg:mt-5"
+        />
+      ) : (
+        <hr className="hidden lg:block border-gray-100 my-2" />
+      )}
 
       {!everyday ? (
       <div className="lg:hidden space-y-4 mb-6 mt-2">
-        <div className="bg-[#1a1a1b] text-white p-4 rounded-3xl flex items-center gap-4 shadow-lg mx-1 transform -translate-y-1.5">
-          <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-white/10">
-            <Image 
-              src={media("Nandini review image.jpg.jpeg")} 
-              alt="Review attachment" 
-              fill
-              sizes="48px"
-              className="object-cover" 
-            />
-          </div>
-          <div className="flex-1">
-            <div className="flex items-center justify-between mb-0.5">
-              <span className="text-sm font-bold tracking-tight">Nandini</span>
-              <div className="flex gap-[2px]">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={11} className="fill-[#FFB800] text-[#FFB800]" />
-                ))}
-              </div>
-            </div>
-            <p className="text-xs text-gray-400 italic">"My whole family loved it"</p>
-          </div>
-        </div>
+        <QuickReviewCard
+          image={media("Nandini review image.jpg.jpeg")}
+          name="Nandini"
+          text="My whole family loved it"
+          className="mx-1 transform -translate-y-1.5"
+        />
 
         <div className="flex items-start gap-3 px-2">
           <Package size={18} className="text-[#A87B62] opacity-70 mt-0.5" />
@@ -2431,14 +2435,7 @@ export function ProductInfo({
                   }
                   mediaPrefix={mediaPrefix}
                   beforeStyle={
-                    isYouPet ? (
-                      <CompositionCards
-                        content={content}
-                        catalog={catalog}
-                        composition={composition}
-                        onComposition={(next) => setComposition(next)}
-                      />
-                    ) : isBundle ? (
+                    isBundle ? (
                       <BundleTierCards
                         content={content}
                         catalog={catalog}
@@ -2455,6 +2452,13 @@ export function ProductInfo({
                   afterStyle={
                     isMulti ? (
                       <PetCountCards content={content} catalog={catalog} selectedPets={pricedPets} onPets={choosePets} />
+                    ) : isYouPet ? (
+                      <CompositionCards
+                        content={content}
+                        catalog={catalog}
+                        composition={composition}
+                        onComposition={(next) => setComposition(next)}
+                      />
                     ) : undefined
                   }
                   isSizeOffered={
@@ -2476,20 +2480,24 @@ export function ProductInfo({
                   continueDisabled={isBundle && !bundleTier}
                   showSizePrices={!isBundle || Boolean(content.bundle?.showSizePrices)}
                   footer={
-                    content.step1.showDeliveryEstimate ? (
-                      <DeliveryEstimate
-                        copy={{
-                          title: content.step1.deliveryTitle,
-                          subtitle: content.step1.deliverySubtitle,
-                          placeholder: content.step1.deliveryPlaceholder,
-                          invalid: content.step1.deliveryInvalid,
-                          result: content.step1.deliveryResult,
-                          range: content.step1.deliveryRange,
-                          minDays: content.step1.deliveryMinDays,
-                          maxDays: content.step1.deliveryMaxDays,
-                        }}
-                      />
-                    ) : null
+                    <>
+                      {bundleCopy?.showTrackOrder ? <TrackOrderCard copy={bundleCopy} /> : null}
+                      {content.step1.showDeliveryEstimate ? (
+                        <DeliveryEstimate
+                          plain={Boolean(content.header.cardBackground)}
+                          copy={{
+                            title: content.step1.deliveryTitle,
+                            subtitle: content.step1.deliverySubtitle,
+                            placeholder: content.step1.deliveryPlaceholder,
+                            invalid: content.step1.deliveryInvalid,
+                            result: content.step1.deliveryResult,
+                            range: content.step1.deliveryRange,
+                            minDays: content.step1.deliveryMinDays,
+                            maxDays: content.step1.deliveryMaxDays,
+                          }}
+                        />
+                      ) : null}
+                    </>
                   }
                 />
               ) : compact ? (
@@ -2687,7 +2695,8 @@ export function ProductInfo({
                   selectedFrame={selectedFrame}
                   onFrame={(frame) => {
                     setSelectedFrame(frame);
-                    window.dispatchEvent(new CustomEvent("frameSelectionChanged", { detail: frame }));
+                    // Asked after the background, so the gallery keeps showing the background just chosen.
+                    window.dispatchEvent(new CustomEvent("frameColourChanged", { detail: frame }));
                   }}
                   backgrounds={everydayBackgrounds}
                   selectedBg={selectedBg}
@@ -3173,7 +3182,7 @@ export function ProductInfo({
                     clearFieldError("customerEmail");
                   }}
                   onAddToCart={() => void handleAddToCart()}
-                  beforeGuide={
+                  afterGuide={
                     flowProduct ? (
                       <MethodCards
                         content={content}
@@ -3229,17 +3238,6 @@ export function ProductInfo({
                   beforeDetails={
                     flowProduct ? (
                       <ArtistNote content={content} value={artistNote} onValue={setArtistNote} />
-                    ) : isBundle && bundleCopy?.showPetDetails ? (
-                      <PetDetailsSection
-                        content={content}
-                        ages={content.bundleAges ?? []}
-                        petType={petType}
-                        onPetType={setPetType}
-                        breed={petBreed}
-                        onBreed={setPetBreed}
-                        age={petAge}
-                        onAge={setPetAge}
-                      />
                     ) : undefined
                   }
                   addToCartDisabled={Boolean((flowProduct || newProduct) && cartBlocker)}
@@ -3369,7 +3367,7 @@ export function ProductInfo({
 
       {/* Testimonial Card */}
       {content.below.showTestimonial ? (
-      <div className="bg-[#fcf8f5] rounded-2xl p-8 border border-[#f0e4db] relative overflow-hidden mt-4 min-h-[190px] sm:min-h-[160px] transform -translate-y-2">
+      <div className="bg-[var(--card-surface,#fcf8f5)] rounded-2xl p-8 border border-[#f0e4db] relative overflow-hidden mt-4 min-h-[190px] sm:min-h-[160px] transform -translate-y-2">
         <div className="absolute top-0 right-0 p-3 text-[#f0e4db]">
           <PawPrint size={40} className="rotate-12 opacity-20" />
         </div>
@@ -3408,7 +3406,9 @@ export function ProductInfo({
 
       {/* Social Proof Banner */}
       {content.below.showTrustedBanner ? (
-      <div className="border border-dashed border-gray-300 rounded-xl p-4 flex items-center justify-center gap-3 bg-gray-50/30 mt-5 mb-5">
+      <div className={`border border-dashed border-gray-300 rounded-xl p-4 flex items-center justify-center gap-3 mt-5 mb-5 ${
+        everyday && content.header.cardBackground ? "bg-[var(--card-surface)]" : "bg-gray-50/30"
+      }`}>
         <div className="flex -space-x-2">
           {SOCIAL_PROOF_AVATARS.map((avatar, index) => {
             const own = everyday ? media(uploadedKey(`${mediaPrefix}-trusted-${index + 1}`)) : "";

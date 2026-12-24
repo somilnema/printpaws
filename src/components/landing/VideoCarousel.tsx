@@ -10,7 +10,7 @@ export type VideoClip = { src: string; caption: string };
 type VideoCopy = Pick<LandingContent["video"], "title" | "text">;
 
 export function VideoCarousel({ clips, copy }: { clips: VideoClip[]; copy: VideoCopy }) {
-  const { ref, index, onScroll, goTo } = useCarouselIndex(clips.length);
+  const { ref, index, stops, onScroll, goTo } = useCarouselIndex(clips.length);
   const [playing, setPlaying] = useState<number | null>(null);
 
   if (clips.length === 0) return null;
@@ -33,7 +33,7 @@ export function VideoCarousel({ clips, copy }: { clips: VideoClip[]; copy: Video
           />
         ))}
       </div>
-      <CarouselDots count={clips.length} index={index} label="Show video" onSelect={goTo} />
+      <CarouselDots count={stops} index={index} label="Show video" onSelect={goTo} />
     </section>
   );
 }
@@ -85,7 +85,8 @@ function VideoCard({
   };
 
   return (
-    <div className="relative aspect-[9/16] w-[38vw] max-w-[220px] shrink-0 snap-start overflow-hidden rounded-2xl bg-cocoa/10">
+    // About one and a half clips in view on phones, about three and a half on computers.
+    <div className="relative aspect-[9/16] w-[62vw] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl bg-cocoa/10 md:w-[320px] md:max-w-none">
       <video
         ref={videoRef}
         src={near ? `${clip.src}#t=0.1` : undefined}
@@ -104,16 +105,16 @@ function VideoCard({
         className="absolute inset-0 flex items-center justify-center"
       >
         {playing ? (
-          <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm">
-            <Pause aria-hidden size={13} className="fill-white" />
+          <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm">
+            <Pause aria-hidden size={16} className="fill-white" />
           </span>
         ) : (
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-black/35 text-white backdrop-blur-sm">
-            <Play aria-hidden size={18} className="ml-0.5 fill-white" />
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-black/35 text-white backdrop-blur-sm">
+            <Play aria-hidden size={22} className="ml-0.5 fill-white" />
           </span>
         )}
       </button>
-      <p className="pointer-events-none absolute inset-x-3 bottom-3 text-[13px] font-semibold leading-tight text-white">{clip.caption}</p>
+      <p className="pointer-events-none absolute inset-x-4 bottom-4 text-[15px] font-semibold leading-tight text-white">{clip.caption}</p>
     </div>
   );
 }

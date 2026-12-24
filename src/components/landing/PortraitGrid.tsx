@@ -49,7 +49,7 @@ export function PortraitGrid({ cards, copy }: { cards: PortraitCard[]; copy: Por
 
 function CardBody({ card, comingSoon }: { card: PortraitCard; comingSoon: string }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_-14px_rgba(59,37,25,0.45)]">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-[#FCFAF9] shadow-[0_8px_24px_-14px_rgba(59,37,25,0.45)]">
       <div className="relative aspect-[3/4] bg-cream-deep">
         {card.image ? (
           <Image
@@ -69,8 +69,8 @@ function CardBody({ card, comingSoon }: { card: PortraitCard; comingSoon: string
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           {card.price ? (
             <>
-              <span className="text-[13px] font-bold text-gray-500 md:text-base">{card.price}</span>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-terracotta text-white transition-transform group-hover:translate-x-0.5">
+              <span className="text-[13px] font-extrabold text-gray-500 md:text-base">{card.price}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-transform group-hover:translate-x-0.5">
                 <ArrowRight aria-hidden size={16} />
               </span>
             </>

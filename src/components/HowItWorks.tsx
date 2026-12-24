@@ -24,8 +24,8 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" className="pt-6 pb-12 md:pt-8 md:pb-20 bg-white">
       <div className="container mx-auto px-4">
-        <div className="bg-white lg:bg-[#f8f9fa] rounded-[2rem] lg:rounded-[3rem] overflow-hidden flex flex-col lg:flex-row shadow-sm border border-gray-100 lg:border-none">
-          <div className="w-full lg:w-1/2 flex items-center justify-center p-0 sm:p-6 md:p-10 lg:p-12 bg-[#f8f9fa]">
+        <div className="bg-[var(--card-surface,#ffffff)] lg:bg-[var(--card-surface,#f8f9fa)] rounded-[2rem] lg:rounded-[3rem] overflow-hidden flex flex-col lg:flex-row shadow-sm border border-gray-100 lg:border-none">
+          <div className="w-full lg:w-1/2 flex items-center justify-center p-0 sm:p-6 md:p-10 lg:p-12 bg-[var(--card-surface,#f8f9fa)]">
             <div className="w-full sm:shadow-lg rounded-t-[2rem] sm:rounded-[2.5rem] overflow-hidden bg-white">
               <Image
                 src={media("how-it-works-new.png")}
@@ -39,7 +39,7 @@ export function HowItWorks() {
           </div>
 
           {/* Right: Steps Section */}
-          <div className="w-full lg:w-1/2 px-6 py-12 md:p-12 lg:p-20 bg-white">
+          <div className="w-full lg:w-1/2 px-6 py-12 md:p-12 lg:p-20 bg-[var(--card-surface,#ffffff)]">
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-10 text-[#1a1a1b] font-playfair">
               How it works?
             </h2>

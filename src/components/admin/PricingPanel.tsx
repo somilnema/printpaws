@@ -316,7 +316,7 @@ export function PricingPanel({
 
       <Panel
         title="Add-ons"
-        note="Backgrounds marked Limited Edition in the configurator charge this price. Halo effect is the Memorial Portrait's Step 2 option (and the home page add-on). Priority Preview is an Everyday Pet Portrait option."
+        note="Backgrounds marked Limited Edition in the configurator charge this price. Halo effect is the Memorial Portrait's Step 2 option (and the home page add-on). Priority Preview is a Step 2 option on every configurator product except Desk Portrait."
       >
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Money label="Halo effect" value={catalog.halo} onChange={(halo) => patch({ halo })} />

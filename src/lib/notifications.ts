@@ -283,11 +283,11 @@ export async function notifyOverdue(input: {
 
 /**
  * Desk Portrait / Gift Bundle confirmation emails: the product name, the included items (as readable lines, never
- * as charged add-ons) and the greeting card read sensibly. Any other order is passed through untouched.
+ * as charged add-ons) and the greeting card read sensibly. Any other order only gets its add-ons written out.
  */
 async function emailReadyOrder<T extends { id?: unknown; addon?: unknown; [key: string]: unknown }>(order: T): Promise<T> {
   const addon = typeof order.addon === "string" ? order.addon : "";
-  if (!hasNewProductAddon(addon)) return order;
+  if (!hasNewProductAddon(addon)) return addon ? { ...order, addon: readableAddon(addon) } : order;
   let details: unknown = order.order_details;
   if (!deskOrderDetails(details) && !bundleOrderDetails(details) && order.id) {
     details = (await orderDetailsFor([String(order.id)]).catch(() => new Map())).get(String(order.id)) ?? null;

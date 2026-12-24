@@ -17,7 +17,7 @@ import { ScrollingTicker } from "@/components/ScrollingTicker";
 import { Footer } from "@/components/Footer";
 import { RotatingHeadline } from "@/components/RotatingHeadline";
 import { SiteMediaProvider } from "@/components/SiteMedia";
-import { Star } from "lucide-react";
+import { TrustpilotRating } from "@/components/TrustpilotRating";
 import { DEFAULT_LANDING_CONTENT, seoMetadata } from "@/lib/landing-content";
 import { loadLandingContent } from "@/lib/site-content";
 import { loadSiteMedia } from "@/lib/site-media";
@@ -26,33 +26,6 @@ import { loadShopCatalog } from "@/lib/store-config";
 export async function generateMetadata(): Promise<Metadata> {
   const { homeSeo } = await loadLandingContent();
   return seoMetadata(homeSeo, DEFAULT_LANDING_CONTENT.homeSeo);
-}
-
-/** Trustpilot-style boxes: full, half (grey right half) and empty stars for a 0–5 rating in halves. */
-function RatingStars({ rating }: { rating: number }) {
-  const full = Math.floor(rating);
-  const half = rating - full >= 0.5;
-  const empty = Math.max(0, 5 - full - (half ? 1 : 0));
-  return (
-    <div className="flex items-center gap-[2px]">
-      {[...Array(full)].map((_, i) => (
-        <div key={`full-${i}`} className="bg-[#00b67a] w-[22px] h-[22px] flex items-center justify-center">
-          <Star size={13} className="fill-white text-white" />
-        </div>
-      ))}
-      {half ? (
-        <div className="bg-[#00b67a] w-[22px] h-[22px] flex items-center justify-center relative overflow-hidden">
-          <div className="absolute right-0 top-0 bottom-0 w-1/2 bg-[#DCDCDC]"></div>
-          <Star size={13} className="fill-white text-white relative z-10" />
-        </div>
-      ) : null}
-      {[...Array(empty)].map((_, i) => (
-        <div key={`empty-${i}`} className="bg-[#DCDCDC] w-[22px] h-[22px] flex items-center justify-center">
-          <Star size={13} className="fill-white text-white" />
-        </div>
-      ))}
-    </div>
-  );
 }
 
 export default async function Page() {
@@ -83,17 +56,7 @@ export default async function Page() {
                  {home.subtitle}
                </p>
              ) : null}
-             {home.showRating ? (
-               <div className="flex items-center justify-center gap-2 mt-1">
-                 <RatingStars rating={home.rating} />
-                 {home.ratingLabel ? (
-                   <div className="flex items-center gap-1 ml-1">
-                     <Star size={18} className="fill-[#00b67a] text-[#00b67a]" />
-                     <span className="font-bold text-[#1a1a1b] text-[15px] tracking-tight">{home.ratingLabel}</span>
-                   </div>
-                 ) : null}
-               </div>
-             ) : null}
+             {home.showRating ? <TrustpilotRating rating={home.rating} label={home.ratingLabel} /> : null}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-20 pb-8 lg:pb-20 relative">

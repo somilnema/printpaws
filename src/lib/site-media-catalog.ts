@@ -1,4 +1,5 @@
 import { getCloudinaryUrl } from "@/utils/cloudinary";
+import { backgroundTileSlot, sharesEverydayTiles } from "@/lib/backgrounds";
 import { REVIEWS } from "@/lib/reviews";
 
 export type MediaKind = "image" | "video";
@@ -237,6 +238,9 @@ const PRODUCT_TILES: [string, string][] = [
 /** Limited Edition tiles show their pattern file until a tile photo is uploaded. */
 const TILE_FILES: Record<string, string> = { bg7: "/bg7.png", bg8: "/bg8.png", bg9: "/bg9.png" };
 
+const LIMITED_TILE_HINT =
+  "Square picture of this pattern without a pet, shown in Step 2. The products that share these tiles also show it behind the pet in the big picture. Until you upload one, the built-in pattern is shown.";
+
 /** Desk Portrait Step 1 pet cards: [pets, card label, layout, original example photo]. */
 const DESK_PET_EXAMPLES: [number, string, string, string][] = [
   [1, "1 Pet", "vertical", "/no-of-pets/one-pet.png"],
@@ -249,18 +253,23 @@ function productConfiguratorSlots(prefix: string, group: string, subject: string
   return [
     { id: `${prefix}-style-framed`, group, section: S_STEP1, label: "Framed Portrait card", hint: `Step 1 style card photo (tall 2:3). Show ${subject} in a frame, with the frame edges visible. Until you upload one, the Everyday photo is shown.`, kind: "image", fallbackKey: "", maxEdge: 1400, optional: true, inherits: "everyday-style-framed" },
     { id: `${prefix}-style-canvas`, group, section: S_STEP1, label: "Canvas Portrait card", hint: `Step 1 style card photo (tall 2:3). Show ${subject} on a stretched canvas, with the wrapped edge visible. Until you upload one, the Everyday photo is shown.`, kind: "image", fallbackKey: "", maxEdge: 1400, optional: true, inherits: "everyday-style-canvas" },
-    ...PRODUCT_TILES.map(([slug, label]): MediaSlot => ({
-      id: `${prefix}-bg-${slug}`,
-      group,
-      section: S_TILES,
-      label: `Background tile: ${label}`,
-      hint: `Square photo of ${subject} on this background, shown in Step 2. Keep the same subjects, pose and crop on every tile. Until you upload one, the tile shows the plain background.`,
-      kind: "image",
-      fallbackKey: "",
-      maxEdge: 600,
-      optional: true,
-      inherits: TILE_FILES[slug],
-    })),
+    ...PRODUCT_TILES.map(([slug, label]): MediaSlot => {
+      const shared = Boolean(TILE_FILES[slug]) && sharesEverydayTiles(prefix);
+      return {
+        id: `${prefix}-bg-${slug}`,
+        group,
+        section: S_TILES,
+        label: `Background tile: ${label}`,
+        hint: shared
+          ? "Square picture of this pattern without a pet: the Step 2 tile, and the background of the big picture. Until you upload one, the Everyday picture is shown."
+          : `Square photo of ${subject} on this background, shown in Step 2. Keep the same subjects, pose and crop on every tile. Until you upload one, the tile shows the plain background.`,
+        kind: "image",
+        fallbackKey: "",
+        maxEdge: 600,
+        optional: true,
+        inherits: shared ? backgroundTileSlot(slug) : TILE_FILES[slug],
+      };
+    }),
     ...[1, 2, 3, 4].map((n): MediaSlot => ({
       id: `${prefix}-guide-${n}`,
       group,
@@ -304,9 +313,9 @@ export const MEDIA_SLOTS: MediaSlot[] = [
   { id: "everyday-bg-celadon", group: "Everyday configurator", section: S_TILES, label: "Background tile: Celadon", hint: "Square photo of a pet on this background, shown in Step 2. Until you upload one, the tile shows the plain background.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   { id: "everyday-bg-tea-rose", group: "Everyday configurator", section: S_TILES, label: "Background tile: Tea Rosé", hint: "Square photo of a pet on this background, shown in Step 2. Until you upload one, the tile shows the plain background.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   { id: "everyday-bg-black", group: "Everyday configurator", section: S_TILES, label: "Background tile: Black", hint: "Square photo of a pet on this background, shown in Step 2. Until you upload one, the tile shows the plain background.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
-  { id: "everyday-bg-bg7", group: "Everyday configurator", section: S_TILES, inherits: "/bg7.png", label: "Background tile: Limited edition 1 (bg7)", hint: "Square photo of a pet on this background, shown in Step 2. Until you upload one, the tile shows the plain background.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
-  { id: "everyday-bg-bg8", group: "Everyday configurator", section: S_TILES, inherits: "/bg8.png", label: "Background tile: Limited edition 2 (bg8)", hint: "Square photo of a pet on this background, shown in Step 2. Until you upload one, the tile shows the plain background.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
-  { id: "everyday-bg-bg9", group: "Everyday configurator", section: S_TILES, inherits: "/bg9.png", label: "Background tile: Limited edition 3 (bg9)", hint: "Square photo of a pet on this background, shown in Step 2. Until you upload one, the tile shows the plain background.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
+  { id: "everyday-bg-bg7", group: "Everyday configurator", section: S_TILES, inherits: "/bg7.png", label: "Background tile: Limited edition 1 (bg7)", hint: LIMITED_TILE_HINT, kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
+  { id: "everyday-bg-bg8", group: "Everyday configurator", section: S_TILES, inherits: "/bg8.png", label: "Background tile: Limited edition 2 (bg8)", hint: LIMITED_TILE_HINT, kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
+  { id: "everyday-bg-bg9", group: "Everyday configurator", section: S_TILES, inherits: "/bg9.png", label: "Background tile: Limited edition 3 (bg9)", hint: LIMITED_TILE_HINT, kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   { id: "everyday-guide-1", group: "Everyday configurator", section: S_GUIDE, inherits: GUIDE_STOCK_PHOTOS[0], label: "Photo guide example 1", hint: "Tall 3:4 example photo in the Photo Guide pop-up. Until you upload one, a stock photo is shown.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   { id: "everyday-guide-2", group: "Everyday configurator", section: S_GUIDE, inherits: GUIDE_STOCK_PHOTOS[1], label: "Photo guide example 2", hint: "Tall 3:4 example photo in the Photo Guide pop-up. Until you upload one, a stock photo is shown.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
   { id: "everyday-guide-3", group: "Everyday configurator", section: S_GUIDE, inherits: GUIDE_STOCK_PHOTOS[2], label: "Photo guide example 3", hint: "Tall 3:4 example photo in the Photo Guide pop-up. Until you upload one, a stock photo is shown.", kind: "image", fallbackKey: "", maxEdge: 600, optional: true },
@@ -394,7 +403,7 @@ export const MEDIA_SLOTS: MediaSlot[] = [
   { id: "review-reyansh", group: "Reviews", label: "Reyansh’s review", hint: "Review photo.", kind: "image", fallbackKey: "/new-review/IMG-20260713-WA0001.jpg.jpeg", maxEdge: 1400 },
   { id: "review-kiara", group: "Reviews", label: "Kiara’s review", hint: "Review photo.", kind: "image", fallbackKey: "/new-review/IMG-20260714-WA0007.jpg.jpeg", maxEdge: 1400 },
   { id: "review-vihaan", group: "Reviews", label: "Vihaan’s review", hint: "Review photo.", kind: "image", fallbackKey: "/new-review/WhatsApp Image 2026-07-18 at 12.44.35 AM.jpeg", maxEdge: 1400 },
-  { id: "review-nandini", group: "Reviews", label: "Nandini’s photo", hint: "Small review photo on the order form, on phones.", kind: "image", fallbackKey: "Nandini review image.jpg.jpeg", maxEdge: 800 },
+  { id: "review-nandini", group: "Reviews", label: "Nandini’s photo", hint: "Small photo on the dark review card under the price: product pages on phones and computers, the home page on phones.", kind: "image", fallbackKey: "Nandini review image.jpg.jpeg", maxEdge: 800 },
   { id: "review-avatar", group: "Reviews", label: "Vaidehi’s portrait", hint: "Round photo on the testimonial card in the order form, and the first “Trusted by” face. Configurator product pages can use their own (Configurator → Photos).", kind: "image", fallbackKey: "review bar image 1.jpg.jpeg", maxEdge: 800 },
 
   { id: "extra-mug", group: "Add-on products", label: "Mug", hint: "Mug photo in the order form. Also used in the configurator carts until they get their own.", kind: "image", fallbackKey: "/extras/mug.jpg", maxEdge: 900 },

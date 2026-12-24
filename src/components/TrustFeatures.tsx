@@ -38,7 +38,7 @@ export function TrustFeatures() {
           {FEATURES.map((feature, i) => (
             <div 
               key={i} 
-              className="bg-white p-4 md:p-5 rounded-xl flex flex-col md:flex-row items-center md:items-center text-center md:text-left gap-3 md:gap-5 shadow-lg transition-all hover:-translate-y-1 duration-300 min-h-[140px] md:min-h-[100px]"
+              className="bg-[var(--card-surface,#ffffff)] p-4 md:p-5 rounded-xl flex flex-col md:flex-row items-center md:items-center text-center md:text-left gap-3 md:gap-5 shadow-lg transition-all hover:-translate-y-1 duration-300 min-h-[140px] md:min-h-[100px]"
             >
               <div className="flex-shrink-0 w-8 md:w-12 flex justify-center">
                 {/* Scale icon for mobile */}

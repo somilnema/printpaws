@@ -1,5 +1,10 @@
 # Peternity: You & Your Pet + Multi-Pet, full spec digest
 
+> **Updated by the December 2026 developer briefs (they win where this digest differs).** Multi-Pet and Me & My Pet now have:
+> - Step 1 starts at "Select Portrait Style" (Me & My Pet: style, then composition, then size). Step 2 starts at "Choose a Background", with the frame colour after the backgrounds. Step 3 starts at "Photo Guide", then the upload-method cards.
+> - Priority Preview and Limited Edition backgrounds on both products (prices in Admin → Pricing), and the PIN-code delivery checker on Multi-Pet too.
+> - A white page (`#FFFFFF`) with `#FCFAF9` cards, the Trustpilot row under the free-shipping line, the short review card under the price, and a green assurance shield.
+
 Sources:
 - `~/Downloads/Peternity_You_and_Your_Pet_Developer_Handoff.pdf` (YYP, 7 pages, text only).
 - `~/Downloads/Peternity_Multi_Pet_Portrait_Developer_Handoff_FINAL.pdf` (MP, 14 pages). Mockups: p1/p4 Step 1, p6 Step 2, p8 Step 3, p10 cart.

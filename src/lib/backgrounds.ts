@@ -45,3 +45,11 @@ export function optionSlug(value: string) {
 export function backgroundTileSlot(id: string, prefix = "everyday") {
   return `${prefix}-bg-${optionSlug(id)}`;
 }
+
+/** Multi-Pet, You & Your Pet and Gift Bundle. Memorial keeps the Limited Edition tiles it has always shown. */
+const SHARED_TILE_PREFIXES = ["multi-pet", "you-pet", "gift-bundle"];
+
+/** Limited Edition tiles without their own photo show Everyday's, so Aurora, Meadow and Dusk look the same on each page. */
+export function sharesEverydayTiles(prefix: string) {
+  return SHARED_TILE_PREFIXES.includes(prefix);
+}

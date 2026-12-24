@@ -6,7 +6,7 @@ import { Crown, Info, Zap } from "lucide-react";
 import type { PriceCatalog, PortraitStyle } from "@/lib/pricing";
 import { formatRupee } from "@/lib/pricing";
 import { fill, numberedHeading, type EverydayContent } from "@/lib/everyday-content";
-import { backgroundTileSlot } from "@/lib/backgrounds";
+import { backgroundTileSlot, sharesEverydayTiles } from "@/lib/backgrounds";
 import { useUploadedMedia } from "@/components/SiteMedia";
 import { CornerMark, PrimaryButton, SectionHeading, StepIntro, Toggle } from "@/components/everyday/ui";
 
@@ -46,7 +46,7 @@ type Props = {
   onContinue: () => void;
   /** Media slot prefix for the background tiles ("multi-pet", "you-pet"). Everyday when omitted. */
   mediaPrefix?: string;
-  /** Number the visible sections 1, 2, 3… (Canvas hides frame colour, so Background becomes 1). */
+  /** Number the visible sections 1, 2, 3… (Canvas hides frame colour, so the names become 2). */
   renumber?: boolean;
   /** Replaces the single pet-name field (per-pet names, or names for the chosen composition). */
   renderNames?: (heading: string) => ReactNode;
@@ -65,8 +65,9 @@ function BackgroundTile({
   onSelect: () => void;
   prefix: string;
 }) {
-  const tile = useUploadedMedia(backgroundTileSlot(bg.id, prefix));
-  const src = tile || (bg.isImage ? bg.value : "");
+  const own = useUploadedMedia(backgroundTileSlot(bg.id, prefix));
+  const everydayTile = useUploadedMedia(backgroundTileSlot(bg.id));
+  const src = own || (bg.limited && sharesEverydayTiles(prefix) ? everydayTile : "") || (bg.isImage ? bg.value : "");
   return (
     <button type="button" onClick={onSelect} aria-pressed={selected} className="flex flex-col items-stretch gap-2 text-center">
       <span
@@ -257,38 +258,6 @@ export function EverydayPersonalizeStep({
     <div className="space-y-6">
       <StepIntro title={copy.title} description={copy.description} />
 
-      {portraitStyle === "framed" && copy.showFrameColor && frames.length > 0 ? (
-        <div className="space-y-3">
-          <SectionHeading>{heading(copy.frameHeading)}</SectionHeading>
-          <div className="grid grid-cols-2 gap-3">
-            {frames.map((frame) => {
-              const selected = selectedFrame === frame.id;
-              return (
-                <button
-                  key={frame.id}
-                  type="button"
-                  onClick={() => onFrame(frame.id)}
-                  aria-pressed={selected}
-                  className={`relative flex h-12 items-center gap-2 rounded-[10px] bg-white pl-2.5 pr-8 text-left transition-all min-[375px]:gap-2.5 min-[375px]:pl-3 min-[375px]:pr-9 ${
-                    selected
-                      ? "border border-[#A97659] shadow-[0_0_0_1px_#A97659]"
-                      : "border border-[#E8D6C8] hover:border-[#C9B9A8]"
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className="h-5 w-5 shrink-0 rounded-[4px] border-[3px] border-[#D9CDB8]"
-                    style={{ borderColor: frame.color === "#FFFFFF" ? "#E3D9CF" : frame.color }}
-                  />
-                  <span className="truncate text-[13px] font-medium text-[#2D2D2D] min-[375px]:text-[14px]">{frame.label}</span>
-                  <CornerMark selected={selected} size={20} className="absolute right-2.5 top-1/2 -translate-y-1/2" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
       {standard.length > 0 ? (
         <div className="space-y-3">
           <SectionHeading
@@ -340,6 +309,38 @@ export function EverydayPersonalizeStep({
         </div>
       ) : null}
 
+      {portraitStyle === "framed" && copy.showFrameColor && frames.length > 0 ? (
+        <div className="space-y-3">
+          <SectionHeading>{heading(copy.frameHeading)}</SectionHeading>
+          <div className="grid grid-cols-2 gap-3">
+            {frames.map((frame) => {
+              const selected = selectedFrame === frame.id;
+              return (
+                <button
+                  key={frame.id}
+                  type="button"
+                  onClick={() => onFrame(frame.id)}
+                  aria-pressed={selected}
+                  className={`relative flex h-12 items-center gap-2 rounded-[10px] bg-[var(--card-surface,#FFFFFF)] pl-2.5 pr-8 text-left transition-all min-[375px]:gap-2.5 min-[375px]:pl-3 min-[375px]:pr-9 ${
+                    selected
+                      ? "border border-[#A97659] shadow-[0_0_0_1px_#A97659]"
+                      : "border border-[#E8D6C8] hover:border-[#C9B9A8]"
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className="h-5 w-5 shrink-0 rounded-[4px] border-[3px] border-[#D9CDB8]"
+                    style={{ borderColor: frame.color === "#FFFFFF" ? "#E3D9CF" : frame.color }}
+                  />
+                  <span className="truncate text-[13px] font-medium text-[#2D2D2D] min-[375px]:text-[14px]">{frame.label}</span>
+                  <CornerMark selected={selected} size={20} className="absolute right-2.5 top-1/2 -translate-y-1/2" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
       {renderNames ? (
         renderNames(heading(copy.petNameHeading))
       ) : (
@@ -373,7 +374,7 @@ export function EverydayPersonalizeStep({
       {extraSection ? extraSection.render(heading(extraSection.heading)) : null}
 
       {onHalo && copy.showHalo ? (
-        <div className="flex min-h-[72px] items-center gap-3 rounded-[12px] border border-[#EBD6C8] bg-white px-3 py-3">
+        <div className="flex min-h-[72px] items-center gap-3 rounded-[12px] border border-[#EBD6C8] bg-[var(--card-surface,#FFFFFF)] px-3 py-3">
           <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[8px] bg-[#FAF4EC]">
             <Image src={haloPhoto} alt="" fill sizes="48px" className="object-cover" />
           </span>
@@ -391,7 +392,7 @@ export function EverydayPersonalizeStep({
       ) : null}
 
       {copy.showPriority ? (
-        <div className="rounded-[12px] bg-[#FAF4EC] px-4 py-3">
+        <div className="rounded-[12px] bg-[var(--card-surface,#FAF4EC)] px-4 py-3">
           <div className="flex min-h-[48px] items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#A97659] text-white">
               <Zap size={18} className="fill-white" />

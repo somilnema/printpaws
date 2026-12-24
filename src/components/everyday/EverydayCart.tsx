@@ -6,7 +6,6 @@ import {
   Camera,
   CaseSensitive,
   Check,
-  ClipboardList,
   Expand,
   FileText,
   Frame,
@@ -52,8 +51,7 @@ export type CartDetailIcon =
   | "colour"
   | "layout"
   | "stand"
-  | "gift"
-  | "petdetails";
+  | "gift";
 
 /** One line of the product card. Callers pass only filled-in details, so empty ones stay hidden. */
 export type CartDetail = { icon: CartDetailIcon; label: string; value: string; thumb?: string };
@@ -76,7 +74,6 @@ const DETAIL_ICON: Record<CartDetailIcon, typeof ImageIcon> = {
   layout: LayoutTemplate,
   stand: Frame,
   gift: Gift,
-  petdetails: ClipboardList,
 };
 
 function DetailCell({ detail }: { detail: CartDetail }) {

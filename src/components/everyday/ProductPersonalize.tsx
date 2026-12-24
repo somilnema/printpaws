@@ -141,7 +141,7 @@ export function TributeSection({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => onHaloPet(pet)}
-                className={`relative flex min-h-[48px] items-center rounded-[10px] bg-white pl-3 pr-9 text-left transition-all ${
+                className={`relative flex min-h-[48px] items-center rounded-[10px] bg-[var(--card-surface,#FFFFFF)] pl-3 pr-9 text-left transition-all ${
                   selected ? "border border-[#A97659] shadow-[0_0_0_1px_#A97659]" : "border border-[#E8D6C8] hover:border-[#C9B9A8]"
                 }`}
               >

@@ -1,33 +1,48 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export const CAROUSEL_ROW =
   "flex snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:scroll-px-6 md:px-6";
 
-/** Which card a swipe row is on, measured over the whole scroll range so the last dot is reachable. */
+/** Where a swipe row can stop: at the start of each card, and at the end of the row for the last cards on wide screens. */
+function rowStops(row: HTMLElement) {
+  const cards = Array.from(row.children) as HTMLElement[];
+  const end = row.scrollWidth - row.clientWidth;
+  const starts = cards.map((card) => Math.min(card.offsetLeft - cards[0].offsetLeft, end));
+  return starts.filter((left, i) => i === 0 || left > starts[i - 1] + 1);
+}
+
+/** Which stop a swipe row is on, and how many it has: one dot per stop, so every dot moves the row. */
 export function useCarouselIndex(count: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [stops, setStops] = useState(count);
 
-  const range = () => {
-    const el = ref.current;
-    return el ? el.scrollWidth - el.clientWidth : 0;
-  };
+  const onScroll = useCallback(() => {
+    const row = ref.current;
+    if (!row) return;
+    const lefts = rowStops(row);
+    const distance = lefts.map((left) => Math.abs(left - row.scrollLeft));
+    setStops(lefts.length);
+    setIndex(Math.max(0, distance.indexOf(Math.min(...distance))));
+  }, []);
 
-  const onScroll = () => {
-    const el = ref.current;
-    const max = range();
-    if (!el || count < 2 || max <= 0) return;
-    setIndex(Math.round((el.scrollLeft / max) * (count - 1)));
-  };
+  // Wide screens show several cards at once, so they need fewer dots than phones.
+  useEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [count, onScroll]);
 
   const goTo = (target: number) => {
-    if (count < 2) return;
-    ref.current?.scrollTo({ left: (range() * target) / (count - 1), behavior: "smooth" });
+    const row = ref.current;
+    if (row) row.scrollTo({ left: rowStops(row)[target] ?? 0, behavior: "smooth" });
   };
 
-  return { ref, index, onScroll, goTo };
+  return { ref, index, stops, onScroll, goTo };
 }
 
 export function CarouselDots({

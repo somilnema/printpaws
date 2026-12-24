@@ -57,7 +57,7 @@ export function Reviews({ copy, mediaPrefix }: { copy?: EverydayContent["reviews
           {cards.map(({ review, position, photosBadge }, i) => (
             <div
               key={position}
-              className="bg-white rounded-[1rem] md:rounded-[1.5rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
+              className="bg-[var(--card-surface,#ffffff)] rounded-[1rem] md:rounded-[1.5rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
             >
               {/* Review Image (If Available) */}
               {photo(cards[i]) && (

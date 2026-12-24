@@ -42,7 +42,7 @@ export function GreetingCardSection({
         </h3>
       ) : null}
       <div
-        className={`rounded-[12px] border bg-white p-3.5 transition-all ${
+        className={`rounded-[12px] border bg-[var(--card-surface,#FFFFFF)] p-3.5 transition-all ${
           on ? "border-[#A97659] shadow-[0_0_0_1px_#A97659]" : "border-[#E8D6C8]"
         }`}
       >

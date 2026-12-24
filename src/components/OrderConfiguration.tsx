@@ -124,13 +124,15 @@ function DeskConfiguration({ details, compact }: { details: DeskOrderDetails; co
   );
 }
 
-/** Production view of a Signature Gift Bundle: the portrait, every included item to make, the greeting card and pet details. */
+/** Production view of a Signature Gift Bundle: the portrait, its paid options, every included item to make and the greeting card. */
 function BundleConfiguration({ details, compact }: { details: BundleOrderDetails; compact: boolean }) {
   const items = Array.isArray(details.included_items) ? details.included_items : [];
   const card = details.greeting_card || { selected: false, message: "", price_snapshot: 0 };
   const style = details.portrait_style === "canvas" ? "Canvas" : "Framed";
+  // Older orders only: the bundle page no longer asks for pet details.
   const pet = details.pet_details || { pet_type: "", breed: "", age: "" };
   const petType = pet.pet_type ? pet.pet_type.charAt(0).toUpperCase() + pet.pet_type.slice(1) : "";
+  const petDetails = [petType, pet.breed, pet.age].filter(Boolean).join(" · ");
   const tierLabel = details.bundle_label || (details.bundle_tier === "signature" ? "Signature" : "Essential");
   const petName = details.pet_name_enabled && details.pet_name ? details.pet_name : "";
   const subtitle = details.subtitle_enabled && details.subtitle ? details.subtitle : "";
@@ -146,7 +148,10 @@ function BundleConfiguration({ details, compact }: { details: BundleOrderDetails
           .filter(Boolean)
           .join(" · ")}
       </Row>
-      <Row label="Background">{details.background?.label || details.background?.id || "Not recorded"}</Row>
+      {details.priority_preview ? <p className="font-semibold text-[#8a5a00]">Priority Preview</p> : null}
+      <Row label={details.limited_edition_background ? "Limited Edition background" : "Background"}>
+        {details.background?.label || details.background?.id || "Not recorded"}
+      </Row>
       <Row label="Pet name">{petName || <span className="text-[#9ca3af]">Not added</span>}</Row>
       <Row label="Subtitle">{subtitle || <span className="text-[#9ca3af]">Not added</span>}</Row>
 
@@ -188,15 +193,15 @@ function BundleConfiguration({ details, compact }: { details: BundleOrderDetails
         ) : null}
       </div>
 
-      <Row label="Pet details">
-        {[petType, pet.breed, pet.age].filter(Boolean).join(" · ") || <span className="text-[#9ca3af]">Not given</span>}
-      </Row>
+      {petDetails ? <Row label="Pet details">{petDetails}</Row> : null}
 
       <PriceSnapshot
         items={[
           [`${tierLabel} bundle`, details.pricing?.base_bundle_price],
           ["Portrait", details.pricing?.portrait_price],
           ["Greeting card", card.selected ? details.pricing?.greeting_card_price : undefined],
+          ["Limited Edition background", details.limited_edition_background ? details.pricing?.limited_background_price : undefined],
+          ["Priority Preview", details.priority_preview ? details.pricing?.priority_preview_price : undefined],
           ["Unit price", details.pricing?.unit_price],
           ["Order total", details.pricing?.final_total],
         ]}

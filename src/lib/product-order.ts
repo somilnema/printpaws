@@ -19,7 +19,6 @@ import {
   type ExtraId,
   type FlowContent,
   type NewProduct,
-  type PetTypeId,
 } from "@/lib/everyday-content";
 import {
   bundleTierAmount,
@@ -501,9 +500,6 @@ export type NewProductPayload = {
   bundleTier?: BundleTier;
   greetingCard?: boolean;
   greetingMessage?: string;
-  petType?: PetTypeId | "";
-  petBreed?: string;
-  petAge?: string;
 };
 
 export type DeskOrderDetails = {
@@ -532,6 +528,8 @@ export type BundleOrderDetails = {
   size: string;
   frame: string;
   background: { id: string; label: string };
+  limited_edition_background: boolean;
+  priority_preview: boolean;
   pet_name_enabled: boolean;
   pet_name: string;
   subtitle_enabled: boolean;
@@ -539,11 +537,14 @@ export type BundleOrderDetails = {
   included_items: { id: string; label: string }[];
   greeting_card: { selected: boolean; message: string; price_snapshot: number };
   photo: { key: "pet-1"; url: string };
-  pet_details: { pet_type: PetTypeId | ""; breed: string; age: string };
+  /** Only on older orders: the bundle page no longer asks for pet details. */
+  pet_details?: { pet_type: string; breed: string; age: string };
   pricing: {
     base_bundle_price: number;
     portrait_price: number;
     greeting_card_price: number;
+    limited_background_price: number;
+    priority_preview_price: number;
     unit_price: number;
     final_total: number;
   };
@@ -579,9 +580,6 @@ export function newProductSlotKeys(product: NewProduct, input: { numPets?: strin
   const count = deskPetCount(input.numPets) ?? 0;
   return Array.from({ length: count }, (_, i) => `pet-${i + 1}`);
 }
-
-const PET_TYPE_IDS: PetTypeId[] = ["dog", "cat", "other"];
-const BREED_MAX = 40;
 
 function tierLabel(content: EverydayContent, tier: BundleTier) {
   const bundle = content.bundle;
@@ -633,15 +631,15 @@ export function newProductPricingProblem(
     for (const id of bundleIncludedExtras(tier)) {
       if (extraSelected(input, id)) return `${content.extras[id].label} is already included in your bundle.`;
     }
-    // Packaging is included and the bundle price has no gift wrap, priority or Limited Edition charge.
+    // Packaging is included, so gift wrap is never charged on top.
     if (input.giftWrap) return "Gift packaging is already included in your bundle.";
-    if (input.priorityPreview) return "Priority Preview is not available for this gift bundle.";
+    if (input.priorityPreview && !content.step2.showPriority) return "Priority Preview is not available for this gift bundle.";
     if (input.greetingCard && (!greetingOffered(content, tier) || greetingCardAmount(catalog, { configurator: "gift_bundle", greetingCard: true }) < 1)) {
       return "The greeting card is not available for this bundle.";
     }
     if (!size) return "Please choose a size.";
     const entry = content.backgrounds.find((bg) => bg.id === background);
-    if (!entry || !entry.visible || entry.limited) return "That background is not available.";
+    if (!entry || !entry.visible) return "That background is not available.";
     const style = input.portraitStyle === "canvas" ? "canvas" : "framed";
     if (sizeHiddenForPets(content, tier, style, size)) return `Size ${displaySizeLabel(size)} is not available for this bundle.`;
   }
@@ -656,6 +654,7 @@ export function newProductPricingProblem(
 /**
  * orders.addon for the new products, derived on the server (the browser's `addon` text is ignored).
  * Desk: wooden_stand + the paid extras the customer added. Bundle: tier, each inclusion, greeting_card, paid extras.
+ * Both: priority_preview when it was chosen.
  * Only call after newProductPricingProblem accepted the same body (quote time), so every flag here was priced.
  */
 export function newProductAddonTokens(product: NewProduct, body: Record<string, unknown>): string[] {
@@ -674,7 +673,7 @@ export function newProductAddonTokens(product: NewProduct, body: Record<string, 
     }
     if (body.greetingCard === true) tokens.push("greeting_card");
   }
-  if (product === "mini_desk" && body.priorityPreview === true) tokens.push("priority_preview");
+  if (body.priorityPreview === true) tokens.push("priority_preview");
   if (body.addMug === true) tokens.push("custom_mug");
   if (body.addMagnet === true) tokens.push("fridge_magnet");
   if (body.addDigitalDownload === true) tokens.push("digital_download");
@@ -728,7 +727,7 @@ function line(value: unknown) {
 /**
  * Builds the structured order record for a Desk Portrait / Gift Bundle and refuses anything missing or invalid.
  * Re-runs newProductPricingProblem on the body, requires a stored photo for every slot key, names (desk),
- * subtitle / greeting / pet details limits. Prices are snapshot from `catalog`; when `quote` is given the
+ * subtitle / greeting limits. Prices are snapshot from `catalog`; when `quote` is given the
  * recomputed amount must equal quote.originalAmount (so the snapshot is exactly what was charged) and
  * final_total = quote.afterCouponAmount (orders.total_price: after coupon, before the prepaid discount).
  */
@@ -872,16 +871,6 @@ export function buildNewProductDetails(
     return { ok: false, error: `The greeting card message can be up to ${bundle.greetingMax} characters.` };
   }
 
-  // Pet details are optional; when the admin hides them anything sent is dropped.
-  const rawType = String(body.petType ?? "");
-  if (rawType && !PET_TYPE_IDS.includes(rawType as PetTypeId)) return { ok: false, error: "Please choose a valid pet type." };
-  const breed = line(body.petBreed);
-  if (breed.length > BREED_MAX) return { ok: false, error: `The breed can be up to ${BREED_MAX} characters.` };
-  const age = line(body.petAge);
-  const ages = content.bundleAges || [];
-  if (age && !ages.includes(age)) return { ok: false, error: "Please choose your pet's age from the list." };
-  const showDetails = bundle.showPetDetails !== false;
-
   const backgroundId = String(body.background ?? "");
   const background = content.backgrounds.find((bg) => bg.id === backgroundId);
   if (!background) return { ok: false, error: "That background is not available." };
@@ -890,6 +879,9 @@ export function buildNewProductDetails(
   const tierPrice = bundleTierAmount(catalog, tier);
   const portraitPrice = Math.round(breakdown.sizePrice / qty);
   const greetingPrice = greetingCardAmount(catalog, { configurator: "gift_bundle", greetingCard: greetingSelected });
+  // Per copy, taken from the same breakdown the customer is charged from.
+  const limitedPrice = Math.round(breakdown.premiumBg / qty);
+  const priorityPrice = Math.round(breakdown.priority / qty);
   const label = tierLabel(content, tier);
 
   const details: BundleOrderDetails = {
@@ -902,6 +894,8 @@ export function buildNewProductDetails(
     size,
     frame,
     background: { id: background.id, label: background.label || background.id },
+    limited_edition_background: background.limited,
+    priority_preview: body.priorityPreview === true,
     pet_name_enabled: Boolean(petName),
     pet_name: petName,
     subtitle_enabled: Boolean(subtitleText),
@@ -915,16 +909,13 @@ export function buildNewProductDetails(
         : 0,
     },
     photo: { key: "pet-1", url: primary.url },
-    pet_details: {
-      pet_type: showDetails ? ((rawType as PetTypeId) || "") : "",
-      breed: showDetails ? breed : "",
-      age: showDetails ? age : "",
-    },
     pricing: {
       base_bundle_price: tierPrice,
       portrait_price: portraitPrice,
       greeting_card_price: greetingPrice,
-      unit_price: tierPrice + portraitPrice + greetingPrice,
+      limited_background_price: limitedPrice,
+      priority_preview_price: priorityPrice,
+      unit_price: tierPrice + portraitPrice + greetingPrice + limitedPrice + priorityPrice,
       final_total: finalTotal,
     },
   };
@@ -967,12 +958,13 @@ function bundleSummary(details: BundleOrderDetails) {
   const parts = [
     `${details.bundle_label} · ${details.portrait_style} · ${details.size}`,
     `Included: ${details.included_items.map((item) => item.label).join(", ")}`,
-    `Background: ${details.background.label}`,
+    `Background: ${details.background.label}${details.limited_edition_background ? " (Limited Edition)" : ""}`,
   ];
+  if (details.priority_preview) parts.push("Priority Preview");
   if (details.pet_name) parts.push(`Name: ${details.pet_name}`);
   if (details.subtitle) parts.push(`Subtitle: ${details.subtitle}`);
   if (details.greeting_card.selected) parts.push(`Greeting card: ${details.greeting_card.message}`);
-  const pet = [details.pet_details.pet_type, details.pet_details.breed, details.pet_details.age].filter(Boolean).join(", ");
+  const pet = [details.pet_details?.pet_type, details.pet_details?.breed, details.pet_details?.age].filter(Boolean).join(", ");
   if (pet) parts.push(`Pet: ${pet}`);
   if (details.quantity > 1) parts.push(`Quantity: ${details.quantity}`);
   parts.push(`Photo: ${details.photo.url}`);
@@ -1054,7 +1046,8 @@ function readBundleDetails(record: Record<string, unknown>): BundleOrderDetails 
   const photo = obj(record.photo);
   const pet = obj(record.pet_details);
   const pricing = obj(record.pricing);
-  const type = str(pet.pet_type);
+  // Asked for until Pet Details left the page: shown to staff only when that order has them.
+  const petDetails = { pet_type: str(pet.pet_type), breed: str(pet.breed), age: str(pet.age) };
   return {
     version: 1,
     product_type: "gift_bundle",
@@ -1065,6 +1058,8 @@ function readBundleDetails(record: Record<string, unknown>): BundleOrderDetails 
     size: str(record.size),
     frame: str(record.frame),
     background: { id: str(background.id), label: str(background.label) },
+    limited_edition_background: record.limited_edition_background === true,
+    priority_preview: record.priority_preview === true,
     pet_name_enabled: record.pet_name_enabled === true,
     pet_name: str(record.pet_name),
     subtitle_enabled: record.subtitle_enabled === true,
@@ -1079,15 +1074,13 @@ function readBundleDetails(record: Record<string, unknown>): BundleOrderDetails 
       price_snapshot: num(greeting.price_snapshot),
     },
     photo: { key: "pet-1", url: str(photo.url) },
-    pet_details: {
-      pet_type: PET_TYPE_IDS.includes(type as PetTypeId) ? (type as PetTypeId) : "",
-      breed: str(pet.breed),
-      age: str(pet.age),
-    },
+    ...(petDetails.pet_type || petDetails.breed || petDetails.age ? { pet_details: petDetails } : {}),
     pricing: {
       base_bundle_price: num(pricing.base_bundle_price),
       portrait_price: num(pricing.portrait_price),
       greeting_card_price: num(pricing.greeting_card_price),
+      limited_background_price: num(pricing.limited_background_price),
+      priority_preview_price: num(pricing.priority_preview_price),
       unit_price: num(pricing.unit_price),
       final_total: num(pricing.final_total),
     },

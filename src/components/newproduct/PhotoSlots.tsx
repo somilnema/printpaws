@@ -63,7 +63,7 @@ function SlotTile({
         <label
           htmlFor={inputId}
           className={`flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[12px] border-2 border-dashed px-4 py-4 text-center transition-colors ${
-            error ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[#FFFDF9] hover:bg-[#FBF5EE]"
+            error ? "border-red-400 bg-red-50/40" : "border-[#C9B9A8] bg-[var(--card-surface,#FFFDF9)] hover:bg-[#FBF5EE]"
           }`}
         >
           <CloudUpload size={28} strokeWidth={1.5} className="text-[#2D2D2D]" />
@@ -72,7 +72,7 @@ function SlotTile({
         </label>
       ) : (
         <div
-          className={`space-y-2.5 rounded-[12px] border bg-white p-3 ${
+          className={`space-y-2.5 rounded-[12px] border bg-[var(--card-surface,#FFFFFF)] p-3 ${
             failed || error ? "border-red-300" : state.status === "saved" ? "border-[#CFE5D0]" : "border-[#EBD6C8]"
           }`}
         >
@@ -179,7 +179,7 @@ export function PhotoSlots({
     <div className="space-y-3">
       {title ? <SectionHeading>{title}</SectionHeading> : null}
       {note ? (
-        <p className="rounded-[10px] bg-[#FAF4EC] px-3.5 py-2.5 text-[14px] font-medium leading-snug text-[#2D2D2D]">{note}</p>
+        <p className="rounded-[10px] bg-[var(--card-surface,#FAF4EC)] px-3.5 py-2.5 text-[14px] font-medium leading-snug text-[#2D2D2D]">{note}</p>
       ) : null}
       <div className="space-y-4">
         {specs.map((spec) => (
@@ -203,7 +203,7 @@ export function PhotoSlots({
         ))}
       </div>
       {guidelinesTitle && guideTips.length ? (
-        <div className="rounded-[12px] border border-[#E8D6C8] bg-[#FAF4EC] px-3.5 py-3">
+        <div className="rounded-[12px] border border-[#E8D6C8] bg-[var(--card-surface,#FAF4EC)] px-3.5 py-3">
           <p className="text-[14px] font-semibold text-[#2D2D2D]">{guidelinesTitle}</p>
           <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">
             {guideTips.map((tip) => (

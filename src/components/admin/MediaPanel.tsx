@@ -122,7 +122,7 @@ function tileChecklist(group: string, slots: SiteMediaSlotView[]): MediaChecklis
   return [
     {
       title: "Step 2 background tiles",
-      note: "A tile without its own photo shows the plain background colour (Limited Edition: its pattern).",
+      note: "A tile without its own photo shows the plain background colour (Limited Edition: the Everyday photo or its pattern).",
       items,
     },
   ];

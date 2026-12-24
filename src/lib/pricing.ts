@@ -663,8 +663,9 @@ function newProductBreakdown(input: PricingInput, catalog: PriceCatalog) {
     };
   }
 
-  // Gift bundle: tier + the live style/size price + the optional greeting card. No pets upgrade, premium bg, priority,
-  // halo or gift wrap (packaging is included); the server refuses those for bundles.
+  // Gift bundle: tier + the live style/size price + the optional greeting card, Priority Preview and Limited Edition
+  // background (the same prices as every other portrait). No pets upgrade, halo or gift wrap (packaging is included);
+  // the server refuses those for bundles.
   const style: PortraitStyle = input.portraitStyle === "canvas" ? "canvas" : "framed";
   const size = input.size || (style === "canvas" ? '8"x12"' : '8"x10"');
   const sizePrice =
@@ -673,6 +674,8 @@ function newProductBreakdown(input: PricingInput, catalog: PriceCatalog) {
       : (catalog.canvas[size] ?? catalog.canvas['8"x12"'] ?? 0);
   const tierPrice = bundleTierAmount(catalog, input.bundleTier);
   const greeting = greetingCardAmount(catalog, input);
+  const priority = input.priorityPreview ? (catalog.priorityPreview ?? DEFAULT_CATALOG.priorityPreview) : 0;
+  const premiumBg = isLimitedEditionBackground(input.background, catalog) ? catalog.premiumBackground : 0;
   const tierLabel = input.bundleTier === "signature" ? "Signature Gift Bundle" : "Essential Gift Bundle";
   portraitLines.push({
     id: "bundle",
@@ -680,6 +683,8 @@ function newProductBreakdown(input: PricingInput, catalog: PriceCatalog) {
     price: (tierPrice + sizePrice) * qty,
   });
   if (greeting > 0) portraitLines.push({ id: "greeting", label: "Personalised Greeting Card", price: greeting * qty });
+  if (priority > 0) portraitLines.push({ id: "priority", label: "Priority Preview", price: priority * qty });
+  if (premiumBg > 0) portraitLines.push({ id: "bg", label: "Limited Edition background", price: premiumBg * qty });
   return {
     style,
     size,
@@ -688,9 +693,9 @@ function newProductBreakdown(input: PricingInput, catalog: PriceCatalog) {
     petUpgrade: 0,
     halo: 0,
     tribute: 0,
-    priority: 0,
+    priority: priority * qty,
     wrap: 0,
-    premiumBg: 0,
+    premiumBg: premiumBg * qty,
     deskBase: 0,
     deskExtraPets: 0,
     bundleTier: tierPrice * qty,
@@ -698,7 +703,7 @@ function newProductBreakdown(input: PricingInput, catalog: PriceCatalog) {
     extras,
     extrasAmount,
     portraitLines,
-    portraitSubtotal: (tierPrice + sizePrice + greeting) * qty,
+    portraitSubtotal: (tierPrice + sizePrice + greeting + priority + premiumBg) * qty,
   };
 }
 

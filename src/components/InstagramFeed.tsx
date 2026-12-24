@@ -44,7 +44,7 @@ export function InstagramFeed() {
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="flex flex-col lg:flex-row rounded-[2.5rem] overflow-hidden border border-[#F0EBE0] shadow-sm">
           {/* Left Content - Mission Section */}
-          <div className="lg:w-[40%] flex flex-col items-center lg:items-start justify-center p-8 md:p-16 lg:p-20 space-y-6 bg-[#FAF7F2] border-b lg:border-b-0 lg:border-r border-[#F0EBE0]">
+          <div className="lg:w-[40%] flex flex-col items-center lg:items-start justify-center p-8 md:p-16 lg:p-20 space-y-6 bg-[var(--card-surface,#FAF7F2)] border-b lg:border-b-0 lg:border-r border-[#F0EBE0]">
             <div className="w-12 h-12 rounded-full bg-[#A87B62]/10 flex items-center justify-center text-[#A87B62] animate-bounce">
               <Heart size={22} className="fill-[#A87B62]" />
             </div>
@@ -66,7 +66,7 @@ export function InstagramFeed() {
           </div>
 
           {/* Right Content - Split Reaction Videos */}
-          <div className="lg:w-[60%] p-6 md:p-12 lg:p-16 flex flex-col sm:flex-row gap-6 bg-white items-center justify-center">
+          <div className="lg:w-[60%] p-6 md:p-12 lg:p-16 flex flex-col sm:flex-row gap-6 bg-[var(--card-surface,#ffffff)] items-center justify-center">
             {/* Video 1 Container */}
             <div 
               onClick={toggleMute1}

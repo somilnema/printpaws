@@ -74,7 +74,7 @@ export function BundleTierCards({
               aria-checked={selected}
               onClick={() => onTier(card.id)}
               className={`relative flex w-full min-w-0 items-stretch gap-2.5 rounded-[12px] p-2 text-left transition-all sm:gap-3 sm:rounded-[14px] sm:p-2.5 ${
-                card.badge ? "bg-[#FFF9F2]" : "bg-[#FEFAF6]"
+                card.badge ? "bg-[var(--card-surface,#FFF9F2)]" : "bg-[var(--card-surface,#FEFAF6)]"
               } ${
                 selected
                   ? "border border-[#A97659] shadow-[0_0_0_1px_#A97659]"

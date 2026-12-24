@@ -22,6 +22,7 @@ import {
   type TrustIcon,
   type TrustItem,
 } from "@/lib/everyday-content";
+import { sharesEverydayTiles } from "@/lib/backgrounds";
 import { displaySizeLabel } from "@/lib/pricing";
 import { buttonClass, errorClass, Field, ghostButtonClass, inputClass, okClass, Panel, warnClass } from "@/components/admin/ui";
 
@@ -105,7 +106,7 @@ const MEM: ConfiguratorProduct = "memorial";
 
 /** Multi-Pet / You & Your Pet switches and copy. Launch switches first: unapproved options stay off. */
 const FLOW_FIELDS: FieldDef[] = [
-  { key: "showLimited", label: "Offer Limited Edition backgrounds (turn on only once the designs and surcharge are approved)" },
+  { key: "showLimited", label: "Offer Limited Edition backgrounds (surcharge in Pricing → Add-ons)" },
   { key: "groupEnabled", label: "Offer the one-photo method" },
   { key: "separateEnabled", label: "Offer the separate-photos method" },
   { key: "mixedEnabled", label: "Offer Mixed Photos (turn on only once production confirms the workflow)" },
@@ -244,6 +245,10 @@ const BUNDLE_FIELDS: FieldDef[] = [
   { key: "signatureTitle", label: "Signature: title" },
   { key: "signatureDescription", label: "Signature: line above its list" },
   { key: "signatureBadge", label: "Signature: badge", hint: "Leave empty to hide it." },
+  { key: "showTrackOrder", label: "Show the card (its button opens the Track order page)", heading: "Step 1 · Where Is My Order? card, for customers who already ordered" },
+  { key: "trackOrderTitle", label: "Order tracking card: title" },
+  { key: "trackOrderDescription", label: "Order tracking card: text", hint: "Leave empty to hide it.", long: true },
+  { key: "trackOrderButton", label: "Order tracking card: button" },
   { key: "greetingEnabled", label: "Offer the Personalised Greeting Card", heading: "Step 2 · Greeting card (price in Pricing → Signature Gift Bundle)" },
   { key: "greetingEssential", label: "Offer the card with the Essential bundle" },
   { key: "greetingSignature", label: "Offer the card with the Signature bundle" },
@@ -256,22 +261,11 @@ const BUNDLE_FIELDS: FieldDef[] = [
   { key: "greetingMax", label: "Message max letters" },
   { key: "greetingError", label: "Message missing" },
   { key: "guidelinesTitle", label: "Photo tips box title (Step 3)", hint: "The tips are the Photo guide tips. Leave empty to hide the box." },
-  { key: "showPetDetails", label: "Ask for pet details (all optional)", heading: "Step 3 · Pet details (age choices are under these fields)" },
-  { key: "petDetailsHeading", label: "Pet details title" },
-  { key: "petTypeLabel", label: "Pet type label" },
-  { key: "dogLabel", label: "Dog choice" },
-  { key: "catLabel", label: "Cat choice" },
-  { key: "otherLabel", label: "Other choice" },
-  { key: "breedLabel", label: "Breed label" },
-  { key: "breedPlaceholder", label: "Breed placeholder" },
-  { key: "ageLabel", label: "Age label" },
-  { key: "agePlaceholder", label: "Age placeholder" },
   { key: "tierCartLabel", label: "Cart: bundle label", heading: "Cart & order" },
   { key: "includedHeading", label: "Cart: included list title" },
   { key: "includedValue", label: "Cart: included value" },
   { key: "greetingCartLabel", label: "Cart: greeting card line" },
   { key: "greetingMessageCartLabel", label: "Cart: card message label" },
-  { key: "petDetailsCartLabel", label: "Cart: pet details label" },
   { key: "itemPortrait", label: "Included: portrait", heading: "Included items (cart, staff and vendor see these names)" },
   { key: "itemMug", label: "Included: mug" },
   { key: "itemDigital", label: "Included: high-resolution digital portrait" },
@@ -283,7 +277,8 @@ const BUNDLE_FIELDS: FieldDef[] = [
 const FIELDS: Record<FlatSection, FieldDef[]> = {
   header: [
     { key: "productName", label: "Product name (top right, and cart title)" },
-    { key: "pageSubtitle", label: "Line under the page title on phones", hint: "Leave empty to hide it." },
+    { key: "pageSubtitle", label: "Line under the page title", hint: "On phones and computers (Desk Portrait: phones only). Leave empty to hide it." },
+    { key: "showRating", skip: [MD], label: "Show the Trustpilot stars under that line (rating, label and the switch for every page: Landing & home → Page text → Home page)" },
     { key: "reviewsLabel", label: "Reviews count beside the stars (desktop)", hint: "Leave empty to hide the stars." },
     { key: "priceFormat", label: "Price format", hint: "{price} is the live price from Pricing, e.g. Rs. {price}.00" },
     { key: "backLabel", label: "Back link" },
@@ -293,6 +288,10 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
     { key: "discountBadge", label: "Discount badge", hint: "{percent} is filled in. Leave empty to hide the badge." },
     { key: "homeLabel", label: "Breadcrumb home link (desktop)" },
     { key: "pageBackground", label: "Page background colour", color: true },
+    { key: "cardBackground", skip: [MD], label: "Card colour", color: true, hint: "Choice cards, upload boxes, notes, reviews and questions on this page." },
+    { key: "showQuickReview", skip: [MD], label: "Show the dark review card under the price", heading: "Review card (photo: Media → Reviews → Nandini’s photo)" },
+    { key: "quickReviewName", skip: [MD], label: "Review card: name" },
+    { key: "quickReviewText", skip: [MD], label: "Review card: text" },
     {
       key: "noticeTitle",
       label: "Problem pop-up title",
@@ -307,7 +306,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
   ],
   step1: [
     { key: "progressName", label: "Progress name", hint: "Shown in the step line at the top." },
-    { key: "title", label: "Page title" },
+    { key: "title", label: "Page title", hint: "Leave the title and description empty and the step starts with its first section." },
     { key: "description", label: "Description", long: true },
     { key: "styleHeading", skip: [MD], label: "Style section title" },
     { key: "framedTitle", skip: [MD], label: "Framed card title" },
@@ -351,7 +350,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
   ],
   step2: [
     { key: "progressName", label: "Progress name" },
-    { key: "title", label: "Page title" },
+    { key: "title", label: "Page title", hint: "Leave the title and description empty and the step starts with its first section." },
     { key: "description", label: "Description", long: true },
     { key: "showFrameColor", skip: [MD], label: "Show frame colour choice (framed only)" },
     { key: "frameHeading", skip: [MD], label: "Frame colour title" },
@@ -363,7 +362,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
       select: "background",
       hint: "A hidden background falls back to the first one on show.",
     },
-    { key: "premiumHint", skip: [MD], label: "Premium note beside the title", hint: PRICE_HINT },
+    { key: "premiumHint", skip: [MD], label: "Premium note beside the title", hint: `${PRICE_HINT} Leave empty to hide it.` },
     { key: "limitedHeading", skip: [MD], label: "Limited edition title" },
     { key: "limitedPrice", skip: [MD], label: "Limited edition price", hint: PRICE_HINT },
     { key: "optionalLabel", label: "Optional tag" },
@@ -381,7 +380,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
     { key: "haloTitle", only: MEM, label: "Halo Effect title" },
     { key: "haloPrice", only: MEM, label: "Halo Effect price", hint: PRICE_HINT },
     { key: "haloDescription", only: MEM, label: "Halo Effect description", long: true },
-    { key: "showPriority", skip: [MD], label: "Offer Priority Preview (only once its price and turnaround are approved)" },
+    { key: "showPriority", skip: [MD], label: "Offer Priority Preview (price in Pricing → Add-ons)" },
     { key: "priorityDefaultOn", skip: [MD], label: "Priority Preview starts on" },
     { key: "priorityTitle", skip: [MD], label: "Priority Preview title" },
     { key: "priorityPrice", skip: [MD], label: "Priority Preview price", hint: PRICE_HINT },
@@ -391,7 +390,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
   ],
   step3: [
     { key: "progressName", label: "Progress name" },
-    { key: "title", label: "Page title" },
+    { key: "title", label: "Page title", hint: "Leave the title and description empty and the step starts with its first section." },
     { key: "description", label: "Description", long: true },
     { key: "guideTitle", label: "Photo guide title" },
     { key: "guideDescription", label: "Photo guide description" },
@@ -412,6 +411,7 @@ const FIELDS: Record<FlatSection, FieldDef[]> = {
     { key: "emailPlaceholder", label: "Email placeholder" },
     { key: "optionalLabel", label: "Optional tag (email, optional photo boxes)" },
     { key: "reassurance", label: "Reassurance box", hint: "Leave empty to hide the box.", long: true },
+    { key: "reassuranceColor", label: "Reassurance shield colour", color: true },
     { key: "addToCartLabel", label: "Button" },
     { key: "showTrust", label: "Show trust badges under the button" },
     { key: "photoError", label: "No photo chosen", heading: "Messages" },
@@ -670,7 +670,7 @@ function FlatFields({
   );
 }
 
-/** A short list of lines (info points, example subtitles, age choices). */
+/** A short list of lines (info points, example subtitles). */
 function StringListEditor({
   title,
   note,
@@ -1273,19 +1273,6 @@ export function ConfiguratorPanel({
               })
             }
           />
-          <StringListEditor
-            title="Age choices (Step 3)"
-            itemLabel="Age"
-            addLabel="Add age"
-            items={draft.bundleAges ?? defaults.bundleAges ?? []}
-            max={10}
-            maxLength={40}
-            onChange={(items) =>
-              edit((next) => {
-                next.bundleAges = items;
-              })
-            }
-          />
         </div>
       ) : null}
 
@@ -1619,7 +1606,7 @@ export function ConfiguratorPanel({
             Edition and charge the premium price from Pricing. Orders keep the id on the left. The colour fills a tile until
             its photo is uploaded in the Photos tab → Step 2 · Background tiles (also Media → {CONFIGURATOR_MEDIA[product].group}).
             {product === "multi_pet" || product === "you_and_your_pet"
-              ? " Limited Edition tiles only show once Product options → Limited Edition is on."
+              ? " Limited Edition tiles show while Product options → Limited Edition is on."
               : ""}
           </p>
           {draft.backgrounds.map((bg, index) => {
@@ -1667,7 +1654,10 @@ export function ConfiguratorPanel({
                   />
                 </div>
                 {limited ? (
-                  <p className="w-[196px] text-[11px] leading-snug text-[#9ca3af]">Tile shows its pattern until a tile photo is uploaded.</p>
+                  <p className="w-[196px] text-[11px] leading-snug text-[#9ca3af]">
+                    Tile shows {sharesEverydayTiles(CONFIGURATOR_MEDIA[product].prefix) ? "the Everyday tile photo" : "its pattern"} until a
+                    tile photo is uploaded.
+                  </p>
                 ) : (
                   <ColorInput
                     value={bg.color}

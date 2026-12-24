@@ -1,5 +1,12 @@
 # Peternity: Desk Portrait + Signature Gift Bundle, spec digest
 
+> **Updated by the December 2026 developer briefs (they win where this digest differs).** For the Signature Gift Bundle:
+> - The Pet Details section is gone: no fields, no validation, nothing sent to checkout. Old orders still show theirs in the order views.
+> - Priority Preview and Limited Edition backgrounds are on (prices in Admin → Pricing), and Step 1 ends with a "Where Is My Order?" card that links to `/track-order`.
+> - Steps start straight at their first choice, on a white page with `#FCFAF9` cards, the Trustpilot row, the short review card under the price, and a green assurance shield.
+>
+> The Mini Desk Portrait was not part of those briefs and keeps the look and flow described here.
+
 Sources (16 November 2026 handoffs):
 - `~/Downloads/Peternity_Desk_Portrait_Developer_Handoff.pdf` (10 pages; mockups p3, p5, p7, cart p9).
 - `~/Downloads/Peternity_Signature_Gift_Bundle_Developer_Handoff.pdf` (11 pages; mockups p3, p5, p7, cart p9).

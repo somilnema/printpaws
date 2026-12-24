@@ -72,7 +72,7 @@ async function fetchProductContent(product: ConfiguratorProduct): Promise<Everyd
 }
 
 // The product is part of the cache key (unstable_cache keys on the arguments).
-const loadCachedContent = unstable_cache(fetchProductContent, ["configurator-content-v3"], {
+const loadCachedContent = unstable_cache(fetchProductContent, ["configurator-content-v4"], {
   tags: [CACHE_TAG],
   revalidate: 60,
 });

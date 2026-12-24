@@ -11,7 +11,7 @@ export type ReviewCard = Omit<LandingReview, "photo"> & { image: string };
 type ReviewCopy = Pick<LandingContent["reviews"], "title" | "text" | "verifiedLabel">;
 
 export function ReviewCarousel({ reviews, copy }: { reviews: ReviewCard[]; copy: ReviewCopy }) {
-  const { ref, index, onScroll, goTo } = useCarouselIndex(reviews.length);
+  const { ref, index, stops, onScroll, goTo } = useCarouselIndex(reviews.length);
 
   if (reviews.length === 0) return null;
 
@@ -26,7 +26,7 @@ export function ReviewCarousel({ reviews, copy }: { reviews: ReviewCard[]; copy:
         {reviews.map((review, i) => (
           <article
             key={`${review.name}-${i}`}
-            className="flex w-[86vw] max-w-[440px] shrink-0 snap-center gap-3 rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_-14px_rgba(59,37,25,0.45)] md:snap-start"
+            className="flex w-[86vw] max-w-[440px] shrink-0 snap-center gap-3 rounded-2xl bg-[#FCFAF9] p-3.5 shadow-[0_8px_24px_-14px_rgba(59,37,25,0.45)] md:snap-start"
           >
             <div className="flex min-w-0 flex-1 flex-col">
               <div role="img" aria-label={`${review.rating} out of 5 stars`} className="flex gap-0.5">
@@ -64,7 +64,7 @@ export function ReviewCarousel({ reviews, copy }: { reviews: ReviewCard[]; copy:
           </article>
         ))}
       </div>
-      <CarouselDots count={reviews.length} index={index} label="Show review" onSelect={goTo} />
+      <CarouselDots count={stops} index={index} label="Show review" onSelect={goTo} />
     </section>
   );
 }
