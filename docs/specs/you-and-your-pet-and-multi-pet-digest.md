@@ -512,7 +512,7 @@ Launch switches that start OFF: Limited Edition backgrounds, Priority Preview, M
 
 Review fixes (same day):
 - **Cart:** a cart is shared by pages that can show it. The home page, Memorial and Everyday share one cart, as before; Multi-Pet and You & Your Pet each own theirs. The cart button opens another product's portrait on its own page. Multi-Pet and You & Your Pet keep unfinished work in `peternity_draft_<product>`. Replacing another page's portrait asks first (`cart.replaceConfirm`).
-- **Prices:** the header discount on both new products starts at 0%. The handoff allows a strikethrough only for a genuine discount; set one in Admin → Configurator → Header when approved.
+- **Prices:** the header shows Everyday's crossed-out price and 30% badge by default (owner's decision, 25 Dec 2026). The handoff allows a strikethrough only for a genuine discount; change it, or set 0 to hide it, in Admin → Configurator → Header.
 - **Add-ons:** `orders.addon` is built on the server from what was priced, never copied from the browser (the print vendor reads it).
 - **Migration gate:** without `orders.order_details`, Multi-Pet / You & Your Pet orders are refused before payment, so production never gets one without its photo mapping. After payment they are still saved, and the details go to the timeline.
 - **Halo:** when the halo pet has no name on the order, the customer describes it (`halo_pet_note`). Production can then find it in a group photo.

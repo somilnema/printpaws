@@ -1003,8 +1003,7 @@ const YOU_PET_FLOW: FlowContent = {
 export const DEFAULT_MULTI_PET_CONTENT: EverydayContent = (() => {
   const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
   content.header.productName = "Multi-Pet Portrait";
-  // Handoff: strikethrough and badge only for a genuine approved discount (set it in the admin when there is one).
-  content.header.discountPercent = 0;
+  // The header keeps Everyday's crossed-out price and 30% badge (owner's decision, 25 Dec 2026).
   Object.assign(content.step1, {
     styleHeading: "1. Select Portrait Style",
     sizeHeading: "3. Choose Your Size",
@@ -1056,7 +1055,6 @@ export const DEFAULT_MULTI_PET_CONTENT: EverydayContent = (() => {
 export const DEFAULT_YOU_PET_CONTENT: EverydayContent = (() => {
   const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
   content.header.productName = "You & Your Pet Portrait";
-  content.header.discountPercent = 0;
   // Order: style, composition, size (Me & My Pet brief: Step 1 begins with Select Portrait Style).
   Object.assign(content.step1, {
     styleHeading: "1. Select Portrait Style",
@@ -1237,7 +1235,7 @@ const DEFAULT_BUNDLE: BundleContent = {
   itemPremiumPackaging: "Premium Gift Packaging",
 };
 
-/** Shared by both new products: no fake discount, no unconfirmed promises. */
+/** Shared by both new products: no header discount by default, no unconfirmed promises. */
 function newProductBase(productName: string): EverydayContent {
   const content = cloneContent(DEFAULT_EVERYDAY_CONTENT);
   content.header.productName = productName;
@@ -1293,6 +1291,8 @@ export const DEFAULT_MINI_DESK_CONTENT: EverydayContent = (() => {
 
 export const DEFAULT_GIFT_BUNDLE_CONTENT: EverydayContent = (() => {
   const content = newProductBase("Signature Gift Bundle");
+  // Same crossed-out price and badge as Everyday (owner's decision, 25 Dec 2026). Mini Desk stays without.
+  content.header.discountPercent = DEFAULT_EVERYDAY_CONTENT.header.discountPercent;
   // Included items are always hidden for their tier anyway; nothing else is sold on top of the bundle by default.
   for (const id of EXTRA_IDS) content.extras[id] = { ...content.extras[id], visible: false };
   // Packaging is part of the bundle: no paid gift wrap on top.
